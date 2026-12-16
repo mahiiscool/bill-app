@@ -97,7 +97,7 @@ function money(v, dec) {
   const s = n.toLocaleString('en-US', {minimumFractionDigits: dec === 0 ? 0 : 2, maximumFractionDigits: dec === 0 ? 0 : 2});
   return (neg ? '-$' : '$') + s;
 }
-function parseAmt(s) { // returns null (blank), NaN (bad) or number. Accepts "235.97-54.14"
+function parseAmt(s) { // returns null (blank), NaN (bad) or number. Accepts "300-50"
   s = String(s == null ? '' : s).replace(/[$\s]/g, '');
   if (/^[+-]?\d+,\d{1,2}$/.test(s)) s = s.replace(',', '.'); else s = s.replace(/,/g, '');
   if (s === '') return null;
@@ -460,6 +460,16 @@ function vSettings() {
   h += `<div class="card"><h2>Backup</h2><p class="small" style="margin-top:0">Your data is only on this phone. Last backup: <b>${s.lastBackup ? (age === 0 ? 'today' : age + ' days ago') : 'never'}</b>.</p>
     <button class="pri full" data-act="export">Save backup file</button>
     <div class="row gap"><button class="grow" data-act="copyBackup">Copy backup text</button>${navigator.canShare ? '<button class="grow" data-act="shareBackup">Share</button>' : ''}</div></div>`;
+  h += `<div class="card"><h2>Google Sheets</h2><p class="small" style="margin-top:0">Make an easy to read spreadsheet: one row per month, a column for each bill, the total, Dad's share and whether he repaid, with average, highest and lowest at the bottom. A second tab lists every bill. This is for reading and sharing. To restore the app, use the backup above.</p>
+    <button class="pri full" data-act="sheetShare">Share spreadsheet</button>
+    <div class="row gap"><button class="grow" data-act="sheetXlsx">Download .xlsx</button><button class="grow" data-act="sheetCsv">Download .csv</button></div>
+    <details><summary>How to open it in Google Sheets</summary><div class="small">
+    <p><b>On iPhone, with the Google Sheets app installed:</b></p>
+    <ol style="padding-left:20px;margin:0"><li>Tap Share spreadsheet, then pick Sheets in the share menu. If Sheets is not listed, scroll the app row, tap More, or choose Save to Files.</li>
+    <li>Or after saving to Files: open the Sheets app, tap the plus button, tap Upload, and pick the file.</li>
+    <li>If it opens as an Excel style file, use the Sheets menu to save a copy as a Google Sheet.</li></ol>
+    <p><b>On a computer:</b> go to sheets.google.com, then File, Import, Upload, and choose the .xlsx.</p>
+    <p class="mut">Open the file rather than pasting its text, because pasting into the Sheets iPhone app often lands in one cell. The .csv has only the by month table and no colors, so prefer the .xlsx. Everything is made on this phone and nothing is uploaded until you choose to open it in Sheets.</p></div></details></div>`;
   h += `<div class="card" id="importCard"><h2>Import or restore</h2><p class="small" style="margin-top:0">Load a backup or history file, or paste its text.</p>
     <button class="full" data-act="pickFile">Choose a JSON file</button>
     <label for="pasteBox" class="gap">Or paste text here</label><textarea id="pasteBox" placeholder='{"app":"bill-tracker", ...}' aria-label="Paste backup text"></textarea>
@@ -518,7 +528,7 @@ function itemHTML(i, idx) {
     <div class="g2 gap"><div><label for="im${idx}">Paid how</label><input id="im${idx}" data-f="method" list="methods" value="${esc(i.method)}" autocomplete="off"></div><div><label for="ip${idx}">Who pays</label><select id="ip${idx}" data-f="paidBy"><option value="" ${i.paidBy === '' ? 'selected' : ''}>Not set</option><option value="me" ${i.paidBy === 'me' ? 'selected' : ''}>I pay</option><option value="dad" ${i.paidBy === 'dad' ? 'selected' : ''}>Dad pays directly</option></select></div></div>
     <details ${i.note || i.gross != null || !billInfo(i.name) ? 'open' : ''}><summary>More</summary><label for="it${idx}">Note</label><input id="it${idx}" data-f="note" value="${esc(i.note)}">
     <div class="g2 gap"><div><label for="ig${idx}">Full bill (optional)</label><input id="ig${idx}" data-f="gross" inputmode="decimal" value="${i.gross == null ? '' : i.gross}"></div><div><label for="ic${idx}">My part taken off</label><input id="ic${idx}" data-f="credit" inputmode="decimal" value="${i.credit == null ? '' : i.credit}"></div></div>
-    <div class="small mut">If you fill both, leave Amount empty and it becomes the difference. The phone keypad has no minus key, so use these two boxes instead of typing 235.97-54.14.</div>${billInfo(i.name) ? '' : `<label class="row" style="margin-top:10px;font-size:14px;color:var(--text)"><input type="checkbox" data-f="oneoff" style="width:22px;min-height:22px" ${i.oneOff ? 'checked' : ''}> New bill name: treat as a one off, not a monthly bill</label>`}</details>
+    <div class="small mut">If you fill both, leave Amount empty and it becomes the difference. The phone keypad has no minus key, so use these two boxes instead of typing a sum like 300-50.</div>${billInfo(i.name) ? '' : `<label class="row" style="margin-top:10px;font-size:14px;color:var(--text)"><input type="checkbox" data-f="oneoff" style="width:22px;min-height:22px" ${i.oneOff ? 'checked' : ''}> New bill name: treat as a one off, not a monthly bill</label>`}</details>
     <button class="dng sm gap" data-act="rmItem" data-arg="${idx}">Remove this bill</button></div>`;
 }
 function renderEditor() {
@@ -620,7 +630,7 @@ function doImport(text) {
       S.months = [...map.values()].sort((a, b) => a.month < b.month ? -1 : 1);
       inc.settings.bills.forEach(b => { if (!billInfo(b.name)) S.settings.bills.push(b); });
     }
-    if (!persist()) return; { toast('Imported ' + (mode === 'replace' ? inc.months.length : fresh.length + (mode === 'overwrite' ? clash.length : 0)) + ' months'); tab = 'home'; }
+    if (!persist()) return; { { const cnt = mode === 'replace' ? inc.months.length : fresh.length + (mode === 'overwrite' ? clash.length : 0); toast(cnt === 0 ? 'No new months to add. Everything in that file is already here.' : 'Imported ' + cnt + (cnt === 1 ? ' month' : ' months')); } tab = 'home'; }
   });
 }
 function backupText() { return JSON.stringify({app: 'bill-tracker', version: 2, exportedAt: new Date().toISOString(), settings: S.settings, months: S.months}, null, 1); }
@@ -643,6 +653,132 @@ async function shareBackup() {
     else toast('Sharing files is not supported here. Use Save backup file.');
   } catch (e) { if (e.name !== 'AbortError') toast('Share failed. Use Save backup file.'); }
 }
+
+/* ===== spreadsheet export (xlsx built by hand, no libraries, nothing leaves the device) ===== */
+function sheetModel() {
+  const ms = sortedMonths().reverse();
+  const bills = S.settings.bills.filter(b => b.category !== 'One off' && S.months.some(m => m.items.some(i => i.name === b.name && i.amount != null))).map(b => b.name);
+  const head = ['Month', 'Date'].concat(bills, ['One off items', 'Total (without one offs)', "Dad's share", 'Repaid by Dad', 'Notes']);
+  const rows = ms.map(m => {
+    const r = [mLabel(m.month), prettyDate(m.date)];
+    bills.forEach(n => { const its = m.items.filter(i => i.name === n && i.amount != null); r.push(its.length ? sumC(its.map(i => i.amount)) : null); });
+    const oo = oneOffTotal(m);
+    r.push(oo || null, coreTotal(m), m.dadOwes, m.repaid === true ? 'Repaid' : m.repaid === false ? 'Not repaid' : 'Unknown');
+    const notes = [m.note].concat(m.paidDate ? ['Really paid ' + prettyDate(m.paidDate)] : [], incomplete(m) ? ['Some amounts missing'] : [], m.items.filter(i => i.note && isOne(i.name)).map(i => i.name + ': ' + i.note)).filter(Boolean).map(x => String(x).replace(/\.+\s*$/, ''));
+    r.push(notes.join('. '));
+    return r;
+  });
+  const ncol = head.length, first = 2, lastNum = 2 + bills.length + 2; // numeric columns: bills..dad share
+  const statRows = [];
+  const full = ms.filter(m => !incomplete(m));
+  [['Average', a => avg(a)], ['Highest', a => a.length ? Math.max(...a) : null], ['Lowest', a => a.length ? Math.min(...a) : null]].forEach(([label, fn]) => {
+    const r = [label, ''];
+    for (let c = first; c <= lastNum; c++) {
+      let vals;
+      if (c === 2 + bills.length + 1) vals = full.map(m => coreTotal(m));
+      else vals = rows.map(x => x[c]).filter(v => typeof v === 'number');
+      r.push(vals.length ? fn(vals) : null);
+    }
+    while (r.length < ncol) r.push('');
+    statRows.push(r);
+  });
+  const items = [['Month', 'Date', 'Bill', 'Type', 'Amount', 'Paid how', 'Who pays', 'Note', 'Full bill', 'My part taken off']];
+  ms.forEach(m => m.items.forEach(i => items.push([mLabel(m.month), prettyDate(m.date), i.name, catOf(i.name), i.amount, i.method, i.paidBy === 'dad' ? 'Dad pays directly' : i.paidBy === 'me' ? 'I pay' : '', i.note, i.gross == null ? null : i.gross, i.gross == null ? null : i.credit])));
+  return {head, rows, statRows, items, bills};
+}
+function colName(n) { let s = ''; n++; while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; }
+const xe = v => String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function sheetXml(head, body, widths, moneyCols, statusCol, boldRowsFrom) {
+  let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>';
+  widths.forEach((w, i) => { x += `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`; });
+  x += '</cols><sheetData>';
+  const cell = (r, c, v, st) => {
+    const ref = colName(c) + (r + 1);
+    if (v == null || v === '') return st ? `<c r="${ref}" s="${st}"/>` : '';
+    if (typeof v === 'number') return `<c r="${ref}" s="${st}"><v>${v}</v></c>`;
+    return `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+  };
+  x += `<row r="1" ht="36" customHeight="1">` + head.map((h, c) => cell(0, c, h, 1)).join('') + '</row>';
+  body.forEach((row, ri) => {
+    const r = ri + 1, stat = boldRowsFrom != null && ri >= boldRowsFrom;
+    x += `<row r="${r + 1}">` + row.map((v, c) => {
+      let st = 3;
+      if (typeof v === 'number' || moneyCols.includes(c)) st = stat ? 5 : 2;
+      else if (stat) st = 6;
+      if (c === statusCol && !stat) st = v === 'Repaid' ? 7 : v === 'Not repaid' ? 8 : 9;
+      if (c === 0 && !stat) st = 10;
+      return cell(r, c, v, st);
+    }).join('') + '</row>';
+  });
+  return x + '</sheetData></worksheet>';
+}
+const STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;$&quot;#,##0.00"/></numFmts>'
+  + '<fonts count="3"><font><sz val="12"/><name val="Arial"/></font><font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="12"/><name val="Arial"/></font></fonts>'
+  + '<fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF8A4B2A"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDF3E6"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFAD9D9"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1EFEA"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/></patternFill></fill></fills>'
+  + '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFD9D4CC"/></bottom><diagonal/></border></borders>'
+  + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+  + '<cellXfs count="11">'
+  + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+  + '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+  + '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right"/></xf>'
+  + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'
+  + '<xf numFmtId="164" fontId="2" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>'
+  + '<xf numFmtId="164" fontId="2" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right"/></xf>'
+  + '<xf numFmtId="0" fontId="2" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>'
+  + '<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>'
+  + '<xf numFmtId="0" fontId="2" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>'
+  + '<xf numFmtId="0" fontId="2" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>'
+  + '<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>'
+  + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+let crcT = null;
+function crc32(b) { if (!crcT) { crcT = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; } } let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) { // files: [[name, string]] stored without compression
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const u16 = n => [n & 255, (n >> 8) & 255], u32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+  files.forEach(([name, text]) => {
+    const nb = enc.encode(name), db = enc.encode(text), crc = crc32(db);
+    const lh = new Uint8Array([0x50, 0x4b, 3, 4, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(db.length), ...u32(db.length), ...u16(nb.length), ...u16(0)]);
+    parts.push(lh, nb, db);
+    cen.push(new Uint8Array([0x50, 0x4b, 1, 2, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(db.length), ...u32(db.length), ...u16(nb.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nb);
+    off += lh.length + nb.length + db.length;
+  });
+  const cenLen = cen.reduce((a, b) => a + b.length, 0);
+  const end = new Uint8Array([0x50, 0x4b, 5, 6, 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(cenLen), ...u32(off), 0, 0]);
+  return new Blob([...parts, ...cen, end], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function buildXlsx() {
+  const m = sheetModel(), nb = m.bills.length;
+  const body1 = m.rows.concat(m.statRows), money1 = []; for (let c = 2; c <= 2 + nb + 2; c++) money1.push(c);
+  const w1 = [16, 14].concat(m.bills.map(() => 15), [14, 17, 14, 14, 40]);
+  const s1 = sheetXml(m.head, body1, w1, money1, 2 + nb + 3, m.rows.length);
+  const s2 = sheetXml(m.items[0], m.items.slice(1), [16, 14, 26, 13, 13, 22, 18, 40, 13, 14], [4, 8, 9], -1, null);
+  return zipStore([
+    ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="By month" sheetId="1" r:id="rId1"/><sheet name="Every bill" sheetId="2" r:id="rId2"/></sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml', STYLES], ['xl/worksheets/sheet1.xml', s1], ['xl/worksheets/sheet2.xml', s2]]);
+}
+function buildCsv() {
+  const m = sheetModel(), q = v => { v = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(v) && isNaN(Number(v))) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  return '﻿' + [m.head].concat(m.rows, m.statRows).map(r => r.map(q).join(',')).join('\r\n') + '\r\n';
+}
+function saveBlob(blob, name) { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
+async function exportSheet(kind) {
+  if (!S.months.length) return toast('Nothing to export yet.');
+  const stamp = todayISO();
+  const blob = kind === 'csv' ? new Blob([buildCsv()], {type: 'text/csv'}) : buildXlsx();
+  const name = 'bills-' + stamp + (kind === 'csv' ? '.csv' : '.xlsx');
+  if (kind === 'share') {
+    try {
+      const f = new File([blob], name, {type: blob.type});
+      if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], title: 'Bills spreadsheet'}); return; }
+    } catch (e) { if (e.name === 'AbortError') return; }
+    toast('Sharing is not available here, so the file was downloaded instead.');
+  }
+  saveBlob(blob, name); if (kind !== 'share') toast('Saved ' + name + '. Check Downloads or the Files app.');
+}
+
 function icsText() {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bills//EN', 'CALSCALE:GREGORIAN'];
   const now = new Date(), stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
@@ -665,6 +801,7 @@ const ACTS = {
   closeEd: () => { if (!ed) return closeSheet(); readEd(); if (JSON.stringify(ed.m) === ed.snap) return closeSheet(); confirmBox('Close without saving your changes?', 'Discard changes', () => { ed = null; }, true); },
   addItem: () => { const e = readEd(); ed.m.items.push({id: uid(), name: '', amount: null, method: '', paidBy: '', note: ''}); renderEditor(); const rows = document.querySelectorAll('#sheet .itemrow'); const last = rows[rows.length - 1]; if (last) last.scrollIntoView({block: 'center'}); },
   fillDad: () => { readEd(); ed.m.dadOwes = dadShare(ed.m); renderEditor(); },
+  sheetShare: () => exportSheet('share'), sheetXlsx: () => exportSheet('xlsx'), sheetCsv: () => exportSheet('csv'),
   rmItem: a => { readEd(); ed.m.items.splice(+a, 1); renderEditor(); },
   clearCheck: () => { readEd(); ed.m.check = []; renderEditor(); },
   saveEd: () => saveEd(),
