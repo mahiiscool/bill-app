@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bills">
+<meta name="theme-color" content="#1a0d14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f87189'/%3E%3Ctext x='32' y='45' font-size='34' font-weight='700' text-anchor='middle' fill='%231a0d14' font-family='-apple-system,BlinkMacSystemFont,sans-serif'%3E%24%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f87189'/%3E%3Ctext x='32' y='45' font-size='34' font-weight='700' text-anchor='middle' fill='%231a0d14' font-family='-apple-system,BlinkMacSystemFont,sans-serif'%3E%24%3C/text%3E%3C/svg%3E">
+<title>Bills</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html{background:#1a0d14}
+  body{margin:0;background:#1a0d14;color:#fbe8ef;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;-webkit-text-size-adjust:100%;color-scheme:dark}
+  button{font-family:inherit}
+  #page{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(132px + env(safe-area-inset-bottom))}
+  .header{display:flex;align-items:flex-start;justify-content:space-between;padding:4px 0 16px}
+  .header h1{margin:0;font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-0.02em}
+  .dateLine{color:#c9a3b3;font-size:15px;margin-top:4px}
+  .headerRight{display:flex;gap:2px}
+  .iconBtn{width:44px;height:44px;min-width:44px;border:none;background:transparent;color:#f87189;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;border-radius:12px}
+  .label{font-size:12px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#c9a3b3;margin:0 0 14px}
+  .sectionGap{margin-top:24px}
+  .card{background:#2a1520;border:1px solid #3d2230;border-radius:28px;padding:24px;margin-bottom:16px}
+  .muted{color:#c9a3b3}
+  .small{font-size:13px}
+  .bold{font-weight:700}
+  .green{color:#34d399}
+  .pink{color:#f87189}
+  .btnRow{display:flex;gap:12px;margin-top:16px}
+  .btnRow>*{flex:1 1 0}
+  .btnPrimary{width:100%;min-height:56px;border:none;border-radius:999px;background:#f87189;color:#1a0d14;font-size:16px;font-weight:700;cursor:pointer;padding:0 16px}
+  .btnSecondary{width:100%;min-height:56px;border:none;border-radius:999px;background:#3a1c2a;color:#f87189;font-size:16px;font-weight:700;cursor:pointer;padding:0 16px}
+  .linkBtn{min-height:44px;border:none;border-radius:999px;background:#3a1c2a;color:#f87189;font-size:14px;font-weight:700;cursor:pointer;padding:0 16px}
+  .miniBtn{min-height:44px;border:none;border-radius:999px;background:#3a1c2a;color:#f87189;font-size:13px;font-weight:700;cursor:pointer;padding:0 14px}
+  .miniBtn.on{background:#f87189;color:#1a0d14}
+  .miniBtn.danger{background:transparent;color:#f87189}
+  input,select{width:100%;background:#1a0d14;border:1px solid #3d2230;border-radius:14px;color:#fbe8ef;font-size:16px;font-family:inherit;padding:12px 14px}
+  input:focus,select:focus{outline:2px solid rgba(248,113,137,0.45)}
+  input::placeholder{color:#8a6a7a}
+  .banner{border-radius:16px;padding:12px 16px;font-size:14px;font-weight:700;margin-bottom:12px}
+  .bannerError{background:#2a1520;border:1px solid #f87189;color:#f87189}
+  .bannerInfo{background:#2a1520;border:1px solid #34d399;color:#34d399}
+  .bannerCard{background:#2a1520;border:1px solid #3d2230;border-radius:20px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .bannerTitle{font-weight:700;font-size:15px}
+  .ringWrap{position:relative;width:240px;height:240px;margin:6px auto 14px}
+  .ringCenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+  .ringBig{font-size:34px;font-weight:800}
+  .ringSub{font-size:14px}
+  .ringLine{font-size:17px;font-weight:700;text-align:center}
+  .centerMuted{text-align:center;margin-top:6px}
+  .catRow{padding:10px 0}
+  .catTop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .catName{font-weight:600}
+  .catAmt{font-weight:700}
+  .catBar{height:6px;background:#3d2230;border-radius:999px;margin-top:8px;overflow:hidden}
+  .catBarFill{height:100%;background:#f87189;border-radius:999px}
+  .emptyState{font-size:18px;font-weight:700;text-align:center;padding:20px 0 6px}
+  .pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .pill{min-height:44px;border:none;border-radius:999px;background:#3a1c2a;color:#f87189;font-size:14px;font-weight:700;padding:0 18px;cursor:pointer}
+  .pill.active{background:#f87189;color:#1a0d14}
+  .chartBox{position:relative;width:100%;min-height:60px}
+  .chartTip{position:absolute;background:#3a1c2a;color:#f87189;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;z-index:6}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tile{background:#1a0d14;border:1px solid #3d2230;border-radius:18px;padding:14px 16px}
+  .tileLabel{font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:#c9a3b3;font-weight:700;margin-bottom:6px}
+  .tileBig{font-size:20px;font-weight:800}
+  .tileMuted{color:#c9a3b3;font-size:12px;margin-top:4px}
+  .tableScroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .billTable{border-collapse:collapse;width:100%;min-width:680px;font-size:14px}
+  .billTable th{color:#c9a3b3;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;font-weight:700;text-align:left;padding:10px 8px;cursor:pointer;white-space:nowrap}
+  .billTable td{padding:12px 8px;border-top:1px solid #3d2230;white-space:nowrap}
+  .dim{opacity:0.55}
+  .listRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #3d2230}
+  .listRow.first{border-top:none}
+  .setRow{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;background:transparent;border:none;border-bottom:1px solid #3d2230;color:#fbe8ef;font-size:16px;font-weight:600;text-align:left;cursor:pointer;padding:8px 4px}
+  .setRow.last{border-bottom:none}
+  .setRow.dangerText{color:#f87189}
+  .chev{color:#c9a3b3;font-size:20px;line-height:1}
+  .monthCard{cursor:pointer}
+  .monthTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .monthDate{color:#c9a3b3;font-size:14px}
+  .monthTotal{font-size:22px;font-weight:800;margin-top:2px}
+  .monthDelta{font-weight:700;font-size:14px;text-align:right;white-space:nowrap}
+  .monthActions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .billRow{border:1px solid #3d2230;border-radius:16px;padding:12px;margin-bottom:12px}
+  .billRowHead{display:flex;align-items:center;gap:10px}
+  .billName{flex:1;font-weight:700;font-size:16px}
+  .paidInput{flex:0 0 130px;width:130px}
+  .billRowBtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .moreBox{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+  .newBillFields{flex:1;display:flex;gap:8px}
+  .fieldGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .miniField{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .sheetHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+  .sheetTitle{margin:0;font-size:24px;font-weight:800}
+  .sheetFooter{position:sticky;bottom:0;background:#2a1520;border-top:1px solid #3d2230;padding:14px 0 6px;display:flex;align-items:center;gap:12px}
+  .totalBig{font-size:22px;font-weight:800;white-space:nowrap}
+  .footerBtns{display:flex;gap:10px;flex:1}
+  .previewRow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #3d2230;font-size:15px}
+  .testRow{padding:12px 0;border-bottom:1px solid #3d2230}
+  .testName{font-weight:600;font-size:14px;margin-bottom:6px}
+  .testPill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800}
+  .testPill.pass{background:#34d399;color:#1a0d14}
+  .testPill.fail{background:#f87189;color:#1a0d14}
+  #tabbar{position:fixed;left:0;right:0;bottom:0;background:#1a0d14;border-top:1px solid #3d2230;z-index:40}
+  .tabbarInner{max-width:600px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+  .tabItem{background:none;border:none;color:#c9a3b3;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:62px;min-height:52px;padding:4px 2px;cursor:pointer;font-size:12px;font-weight:600}
+  .tabItem.active{color:#f87189}
+  .tabAdd{background:none;border:none;color:#f87189;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:62px;min-height:52px;padding:4px 2px;cursor:pointer;font-size:12px;font-weight:700}
+  .plusSquare{width:44px;height:44px;border-radius:14px;background:#f87189;color:#1a0d14;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
+  #sheetOverlay{position:fixed;inset:0;z-index:100}
+  #sheetOverlay.hidden{display:none}
+  .sheetBackdrop{position:absolute;inset:0;background:rgba(10,4,8,0.6)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;background:#2a1520;border-radius:28px 28px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .sheet.slide{animation:slideUp 0.26s ease}
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .dragHandle{width:44px;height:5px;border-radius:999px;background:#5c5c66;margin:4px auto 14px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="page">
+  <div id="banner" class="banner" style="display:none"></div>
+  <header class="header">
+    <div class="headerLeft">
+      <h1 id="pageTitle">Home</h1>
+      <div id="todayDate" class="dateLine"></div>
+    </div>
+    <div class="headerRight">
+      <button id="backBtn" class="iconBtn" style="display:none" aria-label="Back">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg>
+      </button>
+      <button id="gearBtn" class="iconBtn" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M5.4 18.6l1.7-1.7M16.9 7.1l1.7-1.7"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="content"></main>
+</div>
+
+<nav id="tabbar">
+  <div class="tabbarInner">
+    <button class="tabItem" data-tab="home" aria-label="Home">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.5V19h11V9.5"/><path d="M10 19v-4.5h4V19"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="tabItem" data-tab="charts" aria-label="Charts">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V11"/><path d="M12 19V5"/><path d="M19 19v-6"/><path d="M3.5 19.5h17"/></svg>
+      <span>Charts</span>
+    </button>
+    <button class="tabAdd" data-tab="add" aria-label="Add month">
+      <div class="plusSquare">+</div>
+      <span>Add</span>
+    </button>
+    <button class="tabItem" data-tab="stats" aria-label="Stats">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9.5h16"/><path d="M9.5 9.5V20"/></svg>
+      <span>Stats</span>
+    </button>
+    <button class="tabItem" data-tab="sba" aria-label="SBA">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 12 4.5l8 5"/><path d="M6.5 10.5v7M10 10.5v7M14 10.5v7M17.5 10.5v7"/><path d="M4 19h16"/></svg>
+      <span>SBA</span>
+    </button>
+  </div>
+</nav>
+
+<div id="sheetOverlay" class="hidden">
+  <div id="sheetBackdrop" class="sheetBackdrop"></div>
+  <div id="sheet" class="sheet">
+    <div id="dragHandle" class="dragHandle"></div>
+    <div id="sheetContent"></div>
+  </div>
+</div>
+
+<input type="file" id="csvInput" accept=".csv,text/csv" style="display:none">
+<input type="file" id="jsonInput" accept=".json,application/json,text/plain" style="display:none">
+
+<script>
+'use strict';
+
+/* ---------------- constants ---------------- */
+const STORAGE_KEY = 'billTracker_v1';
+const CATEGORIES = ['Housing','Utilities','Phone','Internet','Insurance','Car','Loans','Credit Card','Subscriptions','Other'];
+const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const CSV_HEADER = 'date,bill,category,billed,adjustment,paid,autopay,method,dad_owes,dad_repaid,note,review';
+const CSV_COLS = ['date','bill','category','billed','adjustment','paid','autopay','method','dad_owes','dad_repaid','note','review'];
+const VIEW_TITLES = { home:'Home', charts:'Charts', stats:'Stats', sba:'SBA Loan', months:'Months', settings:'Settings' };
+const ICON_X = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
+/* ---------------- state ---------------- */
+let data = null;
+let view = 'home';
+let backView = 'home';
+let undoSnapshot = null;
+let chartBillId = '';
+let chartYear = 'all';
+let statsYear = 'all';
+let statsSort = { col: 'bill', dir: 1 };
+let pendingImportPlan = null;
+let pendingJSONText = '';
+let logState = null;
+let bannerTimer = null;
+
+/* ---------------- small helpers ---------------- */
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function esc(s){
+  return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function(c){
+    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+  });
+}
+function pad2(n){ return String(n).padStart(2, '0'); }
+function round2(x){ return Math.round((Number(x) || 0) * 100) / 100; }
+function amt(v){
+  if (v === null || v === undefined || v === '') return 0;
+  const n = Number(v);
+  return isFinite(n) ? n : 0;
+}
+function toAmountOrNull(v){
+  if (v === null || v === undefined) return null;
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  if (typeof v === 'boolean') return null;
+  const t = String(v).trim();
+  if (t === '' || t.toUpperCase() === 'UNKNOWN') return null;
+  const n = Number(t);
+  return isFinite(n) ? n : null;
+}
+function money(v){
+  const n = round2(amt(v));
+  return (n < 0 ? '-$' : '$') + Math.abs(n).toFixed(2);
+}
+function moneyOrUnknown(v){ return (v === null || v === undefined) ? 'UNKNOWN' : money(v); }
+
+/* ---------------- date helpers (split based, no timezone drift) ---------------- */
+function parseDateParts(s){
+  if (typeof s !== 'string') return null;
+  const t = s.trim();
+  if (t === '' || t.toUpperCase() === 'UNKNOWN') return null;
+  const p = t.split('/');
+  if (p.length !== 3) return null;
+  const y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
+  if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return null;
+  if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+  return { y: y, m: m, d: d };
+}
+function monthOfDate(dateStr){
+  const p = parseDateParts(dateStr);
+  return p ? (p.y + '/' + pad2(p.m)) : 'UNKNOWN';
+}
+function todayStr(){
+  const t = new Date();
+  return t.getFullYear() + '/' + pad2(t.getMonth() + 1) + '/' + pad2(t.getDate());
+}
+function todayIso(){
+  const t = new Date();
+  return t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate());
+}
+function formatToday(){
+  const t = new Date();
+  return WEEKDAYS[t.getDay()] + ', ' + MONTHS_FULL[t.getMonth()] + ' ' + t.getDate();
+}
+function slashToIso(s){
+  const p = parseDateParts(s);
+  return p ? (p.y + '-' + pad2(p.m) + '-' + pad2(p.d)) : todayIso();
+}
+function isoToSlash(s){
+  if (typeof s !== 'string') return todayStr();
+  const p = s.trim().split('-');
+  if (p.length !== 3) return todayStr();
+  const y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
+  if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d) || m < 1 || m > 12 || d < 1 || d > 31) return todayStr();
+  return y + '/' + pad2(m) + '/' + pad2(d);
+}
+function formatMonthLabel(m){
+  if (typeof m !== 'string' || m === 'UNKNOWN' || m.indexOf('/') < 0) return 'UNKNOWN';
+  const p = m.split('/');
+  const y = Number(p[0]), mo = Number(p[1]);
+  if (!Number.isInteger(y) || !Number.isInteger(mo) || mo < 1 || mo > 12) return m;
+  return MONTHS_FULL[mo - 1] + ' ' + y;
+}
+function formatMonthShort(m){
+  if (typeof m !== 'string' || m === 'UNKNOWN' || m.indexOf('/') < 0) return 'UNKNOWN';
+  const p = m.split('/');
+  const mo = Number(p[1]);
+  if (!Number.isInteger(mo) || mo < 1 || mo > 12) return m;
+  return MONTHS_SHORT[mo - 1];
+}
+function formatDateShort(dateStr){
+  const p = parseDateParts(dateStr);
+  return p ? (MONTHS_SHORT[p.m - 1] + ' ' + p.d) : 'UNKNOWN';
+}
+function daysSince(dateStr){
+  const p = parseDateParts(dateStr);
+  if (!p) return Infinity;
+  const now = new Date();
+  const todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const thenUTC = Date.UTC(p.y, p.m - 1, p.d);
+  return Math.round((todayUTC - thenUTC) / 86400000);
+}
+function addMonthsLabel(dateStr, n){
+  const p = parseDateParts(dateStr) || { y: new Date().getFullYear(), m: new Date().getMonth() + 1, d: 1 };
+  let m = p.m + Math.max(0, Math.round(n));
+  let y = p.y + Math.floor((m - 1) / 12);
+  m = ((m - 1) % 12) + 1;
+  return MONTHS_FULL[m - 1] + ' ' + y;
+}
+
+/* ---------------- storage ---------------- */
+function emptyData(){
+  return {
+    bills: [],
+    payments: [],
+    months: [],
+    sba: { startingBalance: 0, apr: 0, snapshots: [] },
+    settings: { lastBackupDate: '' }
+  };
+}
+
+function normalizeData(d){
+  const out = emptyData();
+  if (!d || typeof d !== 'object') return out;
+  if (Array.isArray(d.bills)) {
+    out.bills = d.bills.map(function(b){
+      return {
+        id: b && b.id ? String(b.id) : uid(),
+        name: b && b.name ? String(b.name) : 'Bill',
+        category: b && b.category ? String(b.category) : 'Other',
+        active: !(b && b.active === false)
+      };
+    });
+  }
+  if (Array.isArray(d.payments)) {
+    out.payments = d.payments.map(function(p){
+      const date = p && p.date ? String(p.date) : 'UNKNOWN';
+      const month = p && p.month ? String(p.month) : monthOfDate(date);
+      return {
+        id: p && p.id ? String(p.id) : uid(),
+        billId: p && p.billId ? String(p.billId) : '',
+        date: date,
+        month: month,
+        billed: toAmountOrNull(p ? p.billed : null),
+        adjustment: toAmountOrNull(p ? p.adjustment : null),
+        paid: toAmountOrNull(p ? p.paid : null),
+        autopay: !!(p && p.autopay),
+        note: p && p.note ? String(p.note) : ''
+      };
+    });
+  }
+  if (Array.isArray(d.months)) {
+    out.months = d.months.map(function(m){
+      return { month: m && m.month ? String(m.month) : '', dadRepaid: !!(m && m.dadRepaid) };
+    }).filter(function(m){ return m.month !== ''; });
+  }
+  if (d.sba && typeof d.sba === 'object') {
+    out.sba.startingBalance = amt(d.sba.startingBalance);
+    out.sba.apr = amt(d.sba.apr);
+    if (Array.isArray(d.sba.snapshots)) {
+      out.sba.snapshots = d.sba.snapshots.map(function(s){
+        return { id: s && s.id ? String(s.id) : uid(), date: s && s.date ? String(s.date) : '', balance: amt(s ? s.balance : 0) };
+      }).filter(function(s){ return s.date !== ''; });
+    }
+  }
+  if (d.settings && typeof d.settings === 'object') {
+    out.settings.lastBackupDate = d.settings.lastBackupDate ? String(d.settings.lastBackupDate) : '';
+  }
+  return out;
+}
+
+function load(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return emptyData();
+    return normalizeData(JSON.parse(raw));
+  } catch (e) {
+    showBanner('Could not load saved data: ' + e.message, true);
+    return emptyData();
+  }
+}
+
+function save(){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    hideBanner();
+    return true;
+  } catch (e) {
+    showBanner('Saving failed: ' + e.message, true);
+    return false;
+  }
+}
+
+/* ---------------- banner ---------------- */
+function showBanner(text, isError){
+  const b = document.getElementById('banner');
+  b.textContent = text;
+  b.className = 'banner ' + (isError ? 'bannerError' : 'bannerInfo');
+  b.style.display = 'block';
+  if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
+  if (!isError) bannerTimer = setTimeout(function(){ b.style.display = 'none'; bannerTimer = null; }, 3500);
+}
+function hideBanner(){
+  const b = document.getElementById('banner');
+  b.style.display = 'none';
+  if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
+}
+
+/* ---------------- sheets ---------------- */
+function openSheetWith(html, handlers){
+  const overlay = document.getElementById('sheetOverlay');
+  const sheet = document.getElementById('sheet');
+  const content = document.getElementById('sheetContent');
+  const wasHidden = overlay.classList.contains('hidden');
+  content.innerHTML = html;
+  overlay.classList.remove('hidden');
+  content.querySelectorAll('[data-act]').forEach(function(el){
+    const act = el.dataset.act;
+    if (handlers && typeof handlers[act] === 'function') el.addEventListener('click', handlers[act]);
+    else if (act === 'close' || act === 'cancel') el.addEventListener('click', closeSheet);
+  });
+  if (wasHidden) {
+    sheet.classList.remove('slide');
+    void sheet.offsetWidth;
+    sheet.classList.add('slide');
+    content.scrollTop = 0;
+  }
+}
+function closeSheet(){
+  document.getElementById('sheetOverlay').classList.add('hidden');
+  document.getElementById('sheetContent').innerHTML = '';
+  logState = null;
+}
+function confirmSheet(title, body, confirmLabel, onConfirm){
+  openSheetWith(
+    '<div class="sheetHead"><h2 class="sheetTitle">' + esc(title) + '</h2><button class="iconBtn" data-act="cancel">' + ICON_X + '</button></div>' +
+    '<p class="muted">' + esc(body) + '</p>' +
+    '<div class="btnRow"><button class="btnPrimary" data-act="yes">' + esc(confirmLabel) + '</button><button class="btnSecondary" data-act="cancel">Cancel</button></div>',
+    { cancel: closeSheet, yes: onConfirm }
+  );
+}
+
+/* ---------------- domain helpers ---------------- */
+function billById(id){
+  for (let i = 0; i < data.bills.length; i++) if (data.bills[i].id === id) return data.bills[i];
+  return null;
+}
+function billName(id){
+  const b = billById(id);
+  return b ? b.name : '(unknown bill)';
+}
+function billCategory(id){
+  const b = billById(id);
+  return b ? b.category : 'Other';
+}
+function lastPaymentForBill(billId){
+  let best = null;
+  data.payments.forEach(function(p){
+    if (p.billId !== billId) return;
+    if (p.month === 'UNKNOWN') return;
+    if (!best || p.date > best.date) best = p;
+  });
+  return best;
+}
+function monthlyTotals(payments){
+  const map = {};
+  payments.forEach(function(p){
+    if (!p.month || p.month === 'UNKNOWN') return;
+    map[p.month] = (map[p.month] || 0) + amt(p.paid);
+  });
+  return Object.keys(map).sort().map(function(m){ return { month: m, total: round2(map[m]) }; });
+}
+function billStats(payments, billId){
+  const vals = [];
+  payments.forEach(function(p){
+    if (p.billId !== billId) return;
+    if (!p.month || p.month === 'UNKNOWN') return;
+    vals.push({ month: p.month, v: amt(p.paid) });
+  });
+  if (!vals.length) return null;
+  let lo = vals[0], hi = vals[0];
+  vals.forEach(function(v){ if (v.v < lo.v) lo = v; if (v.v > hi.v) hi = v; });
+  let total = 0;
+  vals.forEach(function(v){ total += v.v; });
+  return { count: vals.length, average: round2(total / vals.length), lowest: lo, highest: hi, total: round2(total) };
+}
+function categoryTotalsForMonth(month, payments){
+  const map = {};
+  payments.forEach(function(p){
+    if (p.month !== month) return;
+    const c = billCategory(p.billId);
+    map[c] = (map[c] || 0) + amt(p.paid);
+  });
+  return map;
+}
+function categoryTotals(payments){
+  const map = {};
+  payments.forEach(function(p){
+    const c = billCategory(p.billId);
+    map[c] = (map[c] || 0) + amt(p.paid);
+  });
+  return map;
+}
+function yearlyTotals(payments){
+  const totals = monthlyTotals(payments);
+  const map = {};
+  totals.forEach(function(t){
+    const y = t.month.slice(0, 4);
+    if (!map[y]) map[y] = { year: y, total: 0, count: 0 };
+    map[y].total += t.total;
+    map[y].count += 1;
+  });
+  return Object.keys(map).sort().map(function(y){
+    return { year: y, total: round2(map[y].total), avg: round2(map[y].total / map[y].count), count: map[y].count };
+  });
+}
+function averageOfTotals(totals){
+  if (!totals.length) return 0;
+  let sum = 0;
+  totals.forEach(function(t){ sum += t.total; });
+  return round2(sum / totals.length);
+}
+function medianOf(list){
+  const a = list.slice().sort(function(x, y){ return x - y; });
+  if (!a.length) return 0;
+  const mid = Math.floor(a.length / 2);
+  return a.length % 2 === 1 ? a[mid] : round2((a[mid - 1] + a[mid]) / 2);
+}
+function yearsInData(){
+  const set = {};
+  data.payments.forEach(function(p){
+    if (p.month && p.month !== 'UNKNOWN') set[p.month.slice(0, 4)] = true;
+  });
+  return Object.keys(set).sort();
+}
+function filterByYear(payments, year){
+  if (year === 'all') return payments;
+  return payments.filter(function(p){ return p.month && p.month.slice(0, 4) === year; });
+}
+function latestLoggedDate(){
+  let best = '';
+  data.payments.forEach(function(p){
+    if (p.month && p.month !== 'UNKNOWN' && p.date > best) best = p.date;
+  });
+  return best;
+}
+function monthDate(month){
+  const dates = data.payments.filter(function(p){ return p.month === month && p.date !== 'UNKNOWN'; })
+    .map(function(p){ return p.date; }).sort();
+  return dates.length ? dates[0] : '';
+}
+function monthRepaid(month){
+  const rec = data.months.find(function(m){ return m.month === month; });
+  return rec ? !!rec.dadRepaid : false;
+}
+function toggleMonthRepaid(month){
+  const rec = data.months.find(function(m){ return m.month === month; });
+  if (rec) rec.dadRepaid = !rec.dadRepaid;
+  else data.months.push({ month: month, dadRepaid: true });
+  if (save()) render();
+}
+function payoffMonths(B, aprPercent, P){
+  const balance = amt(B), apr = amt(aprPercent), pay = amt(P);
+  const r = apr / 100 / 12;
+  if (pay <= 0) return null;
+  if (r === 0) return balance / pay;
+  if (pay <= r * balance) return null;
+  return -Math.log(1 - (r * balance) / pay) / Math.log(1 + r);
+}
+
+/* ---------------- SBA helpers ---------------- */
+function sbaBillId(){
+  const b = data.bills.find(function(x){ return String(x.name).trim().toLowerCase() === 'sba'; });
+  return b ? b.id : null;
+}
+function sbaPaymentsList(){
+  const id = sbaBillId();
+  return id ? data.payments.filter(function(p){ return p.billId === id; }) : [];
+}
+function sbaTotalPaid(){
+  return round2(sbaPaymentsList().reduce(function(a, p){ return a + amt(p.paid); }, 0));
+}
+function sbaSnapshotsSorted(){
+  return data.sba.snapshots.slice().sort(function(a, b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+}
+function currentSBABalance(){
+  const snaps = sbaSnapshotsSorted();
+  if (snaps.length) {
+    const latest = snaps[snaps.length - 1];
+    const after = sbaPaymentsList().filter(function(p){ return p.date !== 'UNKNOWN' && p.date > latest.date; })
+      .reduce(function(a, p){ return a + amt(p.paid); }, 0);
+    return round2(amt(latest.balance) - after);
+  }
+  return round2(amt(data.sba.startingBalance) - sbaTotalPaid());
+}
+function avgSBAPayment(){
+  const id = sbaBillId();
+  if (!id) return 0;
+  const lastMonths = monthlyTotals(data.payments).map(function(t){ return t.month; }).slice(-6);
+  const byMonth = {};
+  data.payments.forEach(function(p){
+    if (p.billId !== id) return;
+    if (lastMonths.indexOf(p.month) < 0) return;
+    byMonth[p.month] = (byMonth[p.month] || 0) + amt(p.paid);
+  });
+  const keys = Object.keys(byMonth);
+  if (!keys.length) return 0;
+  let sum = 0;
+  keys.forEach(function(k){ sum += byMonth[k]; });
+  return round2(sum / keys.length);
+}
+function sbaPoints(){
+  const pts = sbaSnapshotsSorted().map(function(s){
+    return { label: formatDateShort(s.date), value: amt(s.balance), tip: formatDateShort(s.date) + ', ' + s.date.slice(0, 4) };
+  });
+  pts.push({ label: 'Now', value: currentSBABalance(), tip: 'Now' });
+  return pts;
+}
+
+/* ---------------- CSV ---------------- */
+function parseCSV(text){
+  const rows = [];
+  let row = [], field = '', inQuotes = false;
+  const s = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (s[i + 1] === '"') { field += '"'; i++; }
+        else inQuotes = false;
+      } else field += c;
+    } else {
+      if (c === '"') inQuotes = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+      else if (c === '\r') { /* handled by following \n */ }
+      else field += c;
+    }
+  }
+  if (field !== '' || row.length > 0) { row.push(field); rows.push(row); }
+  return rows.filter(function(r){ return r.some(function(c){ return String(c).trim() !== ''; }); });
+}
+function csvCell(v){
+  const s = String(v);
+  if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function csvToEntries(text){
+  const rows = parseCSV(text);
+  if (!rows.length) return { entries: [], unknownCount: 0, error: 'That file has no rows.' };
+  const header = rows[0].map(function(h){ return String(h).trim().toLowerCase(); });
+  const idx = {};
+  CSV_COLS.forEach(function(name, i){
+    const j = header.indexOf(name);
+    idx[name] = j >= 0 ? j : i;
+  });
+  const entries = [];
+  let unknownCount = 0;
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const cell = function(name){
+      const j = idx[name];
+      const v = (j >= 0 && j < r.length) ? r[j] : '';
+      return String(v == null ? '' : v).trim();
+    };
+    const rawDate = cell('date');
+    const bill = cell('bill');
+    if (!bill) continue;
+    const p = parseDateParts(rawDate);
+    const dateStr = p ? rawDate : 'UNKNOWN';
+    const month = p ? monthOfDate(rawDate) : 'UNKNOWN';
+    const billed = toAmountOrNull(cell('billed'));
+    const adjustment = toAmountOrNull(cell('adjustment'));
+    const paid = toAmountOrNull(cell('paid'));
+    [rawDate, cell('billed'), cell('adjustment'), cell('paid')].forEach(function(v){
+      const t = String(v).trim();
+      if (t === '' || t.toUpperCase() === 'UNKNOWN') unknownCount++;
+    });
+    entries.push({
+      date: dateStr,
+      month: month,
+      bill: bill,
+      category: cell('category') || 'Other',
+      billed: billed,
+      adjustment: adjustment,
+      paid: paid,
+      autopay: cell('autopay').toLowerCase() === 'yes',
+      dadRepaid: cell('dad_repaid').toLowerCase() === 'yes',
+      note: cell('note')
+    });
+  }
+  return { entries: entries, unknownCount: unknownCount, error: '' };
+}
+function planImport(entries, target, unknownCount){
+  const existingNames = {};
+  target.bills.forEach(function(b){ existingNames[String(b.name).trim().toLowerCase()] = b; });
+  const seen = {};
+  target.payments.forEach(function(p){ seen[p.billId + '|' + p.date + '|' + amt(p.paid)] = true; });
+  const planned = [];
+  let newBills = 0, existing = 0, dupes = 0;
+  entries.forEach(function(e){
+    const key = String(e.bill).trim().toLowerCase();
+    let bill = existingNames[key];
+    let isNewBill = false;
+    if (!bill) {
+      bill = { id: uid(), name: String(e.bill).trim(), category: e.category || 'Other', active: true };
+      existingNames[key] = bill;
+      isNewBill = true;
+      newBills++;
+    } else existing++;
+    const dupKey = bill.id + '|' + e.date + '|' + amt(e.paid);
+    if (seen[dupKey]) { dupes++; return; }
+    seen[dupKey] = true;
+    planned.push({ billId: bill.id, entry: e, isNewBill: isNewBill });
+  });
+  const dated = planned.filter(function(x){ return x.entry.date !== 'UNKNOWN'; }).map(function(x){ return x.entry.date; }).sort();
+  return {
+    planned: planned,
+    rowCount: entries.length,
+    newBills: newBills,
+    existing: existing,
+    dupes: dupes,
+    unknownCount: unknownCount || 0,
+    dateMin: dated.length ? dated[0] : '',
+    dateMax: dated.length ? dated[dated.length - 1] : ''
+  };
+}
+function deactivateStaleBills(target){
+  const totals = monthlyTotals(target.payments);
+  if (!totals.length) return;
+  const recent = totals.slice(-3).map(function(t){ return t.month; });
+  target.bills.forEach(function(b){
+    const has = target.payments.some(function(p){ return p.billId === b.id && recent.indexOf(p.month) >= 0; });
+    b.active = has;
+  });
+}
+function applyImport(plan, target){
+  plan.planned.forEach(function(x){
+    if (x.isNewBill) {
+      target.bills.push({ id: x.billId, name: String(x.entry.bill).trim(), category: x.entry.category || 'Other', active: true });
+    }
+    target.payments.push({
+      id: uid(),
+      billId: x.billId,
+      date: x.entry.date,
+      month: x.entry.month,
+      billed: x.entry.billed,
+      adjustment: x.entry.adjustment,
+      paid: x.entry.paid,
+      autopay: !!x.entry.autopay,
+      note: x.entry.note || ''
+    });
+    if (x.entry.dadRepaid && x.entry.month !== 'UNKNOWN') {
+      const rec = target.months.find(function(m){ return m.month === x.entry.month; });
+      if (rec) rec.dadRepaid = true;
+      else target.months.push({ month: x.entry.month, dadRepaid: true });
+    }
+  });
+  deactivateStaleBills(target);
+}
+function csvStringFor(target){
+  const repaid = {};
+  target.months.forEach(function(m){ repaid[m.month] = !!m.dadRepaid; });
+  const lines = [CSV_HEADER];
+  target.payments.forEach(function(p){
+    const b = target.bills.find(function(x){ return x.id === p.billId; });
+    const row = [
+      p.date,
+      b ? b.name : '',
+      b ? b.category : '',
+      p.billed === null || p.billed === undefined ? 'UNKNOWN' : round2(p.billed),
+      p.adjustment === null || p.adjustment === undefined ? 'UNKNOWN' : round2(p.adjustment),
+      p.paid === null || p.paid === undefined ? 'UNKNOWN' : round2(p.paid),
+      p.autopay ? 'yes' : 'no',
+      '',
+      '',
+      repaid[p.month] ? 'yes' : 'no',
+      p.note || '',
+      ''
+    ];
+    lines.push(row.map(csvCell).join(','));
+  });
+  return lines.join('\n');
+}
+function exportCSV(){
+  downloadText(csvStringFor(data), 'bills.csv', 'text/csv');
+  showBanner('CSV exported.', false);
+}
+
+/* ---------------- downloads / file reading ---------------- */
+function downloadText(text, filename, mime){
+  try {
+    const blob = new Blob([text], { type: mime || 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 800);
+  } catch (e) {
+    showBanner('Download failed: ' + e.message, true);
+  }
+}
+function readFile(input, cb){
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = function(){ cb(String(reader.result || ''), f.name); };
+  reader.onerror = function(){ showBanner('Could not read that file.', true); };
+  reader.readAsText(f);
+  input.value = '';
+}
+function exportJSON(){
+  const name = 'bills_backup_' + todayStr().replace(/\//g, '_') + '.json';
+  downloadText(JSON.stringify(data), name, 'application/json');
+  data.settings.lastBackupDate = todayStr();
+  if (save()) { render(); showBanner('Backup saved: ' + name, false); }
+}
+function handleJSONFile(text){
+  let parsed;
+  try { parsed = normalizeData(JSON.parse(text)); }
+  catch (e) { showBanner('That file is not a valid backup.', true); return; }
+  pendingJSONText = text;
+  confirmSheet('Import backup?', 'This replaces all current data with the backup file.', 'Replace All Data', function(){
+    try { data = normalizeData(JSON.parse(pendingJSONText)); }
+    catch (e) { pendingJSONText = ''; showBanner('Import failed: ' + e.message, true); return; }
+    pendingJSONText = '';
+    if (save()) { render(); showBanner('Backup imported.', false); }
+  });
+}
+function undoLastImport(){
+  if (!undoSnapshot) { showBanner('Nothing to undo.', true); return; }
+  try { data = normalizeData(JSON.parse(undoSnapshot)); }
+  catch (e) { showBanner('Undo failed: ' + e.message, true); return; }
+  undoSnapshot = null;
+  if (save()) { render(); showBanner('Last import undone.', false); }
+}
+function renderImportPreview(text){
+  const parsed = csvToEntries(text);
+  if (parsed.error) { showBanner(parsed.error, true); return; }
+  if (!parsed.entries.length) { showBanner('No importable rows found in that file.', true); return; }
+  const plan = planImport(parsed.entries, data, parsed.unknownCount);
+  pendingImportPlan = plan;
+  const range = plan.dateMin ? (formatDateShort(plan.dateMin) + ' to ' + formatDateShort(plan.dateMax)) : 'no dated rows';
+  openSheetWith(
+    '<div class="sheetHead"><h2 class="sheetTitle">Import Preview</h2><button class="iconBtn" data-act="cancel">' + ICON_X + '</button></div>' +
+    '<div class="previewRow"><span>Rows</span><b>' + plan.rowCount + '</b></div>' +
+    '<div class="previewRow"><span>Duplicates skipped</span><b>' + plan.dupes + '</b></div>' +
+    '<div class="previewRow"><span>New bills</span><b>' + plan.newBills + '</b></div>' +
+    '<div class="previewRow"><span>Existing bills matched</span><b>' + plan.existing + '</b></div>' +
+    '<div class="previewRow"><span>Date range</span><b>' + esc(range) + '</b></div>' +
+    '<div class="previewRow"><span>UNKNOWN values</span><b>' + plan.unknownCount + '</b></div>' +
+    '<div class="btnRow"><button class="btnPrimary" data-act="yes">Confirm Import</button><button class="btnSecondary" data-act="cancel">Cancel</button></div>',
+    {
+      cancel: function(){ pendingImportPlan = null; closeSheet(); },
+      yes: function(){
+        if (!pendingImportPlan) { closeSheet(); return; }
+        undoSnapshot = JSON.stringify(data);
+        applyImport(pendingImportPlan, data);
+        if (save()) { pendingImportPlan = null; closeSheet(); render(); showBanner('Import complete.', false); }
+      }
+    }
+  );
+}
+
+/* ---------------- sample data + self test ---------------- */
+function buildSampleData(){
+  const mk = function(name, category){ return { id: uid(), name: name, category: category, active: true }; };
+  const bills = [mk('Phone', 'Phone'), mk('DTE', 'Utilities'), mk('Water', 'Utilities'), mk('SBA', 'Loans'), mk('Citi', 'Credit Card'), mk('Xfinity', 'Internet')];
+  const idOf = function(name){ return bills.find(function(b){ return b.name === name; }).id; };
+  const payments = [];
+  const add = function(date, billId, billed, adjustment, paid, autopay, note){
+    payments.push({ id: uid(), billId: billId, date: date, month: monthOfDate(date), billed: billed, adjustment: adjustment, paid: paid, autopay: !!autopay, note: note || '' });
+  };
+  add('2026-10-07', idOf('Phone'), 235.97, 54.14, 181.83, true, '');
+  add('2026-10-07', idOf('DTE'), null, null, 189, true, '');
+  add('2026-10-07', idOf('Water'), null, null, 167, false, '');
+  add('2026-10-07', idOf('SBA'), null, null, 200, false, '');
+  add('2026-10-07', idOf('Citi'), null, null, 121, false, '');
+  add('2026-10-07', idOf('Xfinity'), null, null, 70, false, '');
+  add('2026-11-04', idOf('Phone'), 235.97, 54.14, 181.83, true, '');
+  add('2026-11-04', idOf('DTE'), null, null, 195, true, '');
+  add('2026-11-04', idOf('Water'), null, null, 182, false, '');
+  add('2026-11-04', idOf('SBA'), null, null, 200, false, '');
+  add('2026-11-04', idOf('Citi'), null, null, 60, false, '');
+  add('2026-11-04', idOf('Xfinity'), null, null, 70, false, '');
+  add('2026-12-11', idOf('Phone'), 235.97, 54.14, 181.83, true, '');
+  add('2026-12-11', idOf('DTE'), null, null, 248, true, '');
+  add('2026-12-11', idOf('Water'), null, null, 169, false, '');
+  add('2026-12-11', idOf('SBA'), null, null, 200, false, '');
+  add('2026-12-11', idOf('Citi'), null, null, 60, false, 'next month 121');
+  add('2026-12-11', idOf('Xfinity'), null, null, 70, false, '');
+  return {
+    bills: bills,
+    payments: payments,
+    months: [{ month: '2026/10', dadRepaid: false }, { month: '2026/11', dadRepaid: false }, { month: '2026/12', dadRepaid: false }],
+    sba: { startingBalance: 0, apr: 0, snapshots: [] },
+    settings: { lastBackupDate: '' }
+  };
+}
+function canonicalJSON(d){
+  return JSON.stringify({
+    bills: d.bills.map(function(b){ return [b.id, b.name, b.category, b.active ? 1 : 0]; }),
+    payments: d.payments.map(function(p){
+      return [p.id, p.billId, p.date, p.month,
+        p.billed === null ? null : round2(p.billed),
+        p.adjustment === null ? null : round2(p.adjustment),
+        p.paid === null ? null : round2(p.paid),
+        p.autopay ? 1 : 0, p.note || ''];
+    }),
+    months: d.months.map(function(m){ return [m.month, m.dadRepaid ? 1 : 0]; }),
+    sba: [round2(d.sba.startingBalance), round2(d.sba.apr), d.sba.snapshots.map(function(s){ return [s.id, s.date, round2(s.balance)]; })],
+    settings: [d.settings.lastBackupDate || '']
+  });
+}
+function loadSampleData(){
+  if (data.bills.length > 0 || data.payments.length > 0) {
+    showBanner('Sample data only loads into an empty tracker. Delete all data first.', true);
+    return;
+  }
+  data = buildSampleData();
+  if (save()) { render(); showBanner('Sample data loaded.', false); }
+}
+function runSelfTest(){
+  const results = [];
+  const check = function(name, expected, actual, pass){
+    results.push({ name: name, expected: String(expected), actual: String(actual), pass: !!pass });
+  };
+  const sample = buildSampleData();
+  const totals = monthlyTotals(sample.payments);
+  const tot = function(m){ const t = totals.find(function(x){ return x.month === m; }); return t ? t.total : 0; };
+  const oct = tot('2026/10'), nov = tot('2026/11'), dec = tot('2026/12');
+  check('October 2026 total', '928.83', money(oct), round2(oct) === 928.83);
+  check('November 2026 total', '888.83', money(nov), round2(nov) === 888.83);
+  check('December 2026 total', '928.83', money(dec), round2(dec) === 928.83);
+  let hi = totals[0], lo = totals[0];
+  totals.forEach(function(t){ if (t.total > hi.total) hi = t; if (t.total < lo.total) lo = t; });
+  check('Highest month', '928.83', money(hi.total) + ' (' + hi.month + ')', round2(hi.total) === 928.83);
+  check('Lowest month', '888.83', money(lo.total) + ' (' + lo.month + ')', round2(lo.total) === 888.83);
+  const avg = averageOfTotals(totals);
+  const med = medianOf(totals.map(function(t){ return t.total; }));
+  check('Average month', '915.50', money(avg), round2(avg) === 915.50);
+  check('Median month', '928.83', money(med), round2(med) === 928.83);
+  const dteId = sample.bills.find(function(b){ return b.name === 'DTE'; }).id;
+  const ds = billStats(sample.payments, dteId);
+  check('DTE average', '210.67', ds ? money(ds.average) : 'null', !!ds && ds.average === 210.67);
+  check('DTE highest', '248.00 in December 2026', ds ? (money(ds.highest.v) + ' in ' + formatMonthLabel(ds.highest.month)) : 'null',
+    !!ds && round2(ds.highest.v) === 248 && ds.highest.month === '2026/12');
+  check('DTE lowest', '189.00 in October 2026', ds ? (money(ds.lowest.v) + ' in ' + formatMonthLabel(ds.lowest.month)) : 'null',
+    !!ds && round2(ds.lowest.v) === 189 && ds.lowest.month === '2026/10');
+  const sbaId = sample.bills.find(function(b){ return b.name === 'SBA'; }).id;
+  const sbaTotal = sample.payments.filter(function(p){ return p.billId === sbaId; }).reduce(function(a, p){ return a + amt(p.paid); }, 0);
+  check('SBA total paid', '600.00', money(sbaTotal), round2(sbaTotal) === 600);
+  const own = sample.payments.reduce(function(a, p){ return a + amt(p.adjustment); }, 0);
+  check('My own portion (adjustments)', '162.42', money(own), round2(own) === 162.42);
+  const csv = csvStringFor(sample);
+  const parsed = csvToEntries(csv);
+  const target = emptyData();
+  applyImport(planImport(parsed.entries, target, parsed.unknownCount), target);
+  const t2 = monthlyTotals(target.payments);
+  const csvOk = t2.length === totals.length && totals.every(function(t, i){
+    return t2[i] && t2[i].month === t.month && round2(t2[i].total) === round2(t.total);
+  });
+  check('CSV export/import monthly totals', totals.map(function(t){ return money(t.total); }).join(' / '),
+    t2.map(function(t){ return money(t.total); }).join(' / '), csvOk);
+  const back = normalizeData(JSON.parse(JSON.stringify(sample)));
+  const jsonOk = canonicalJSON(back) === canonicalJSON(sample);
+  check('JSON export/import identical', 'identical', jsonOk ? 'identical' : 'different', jsonOk);
+  const prow = parseCSV('2026-12-11,Citi,Credit Card,60,0,60,no,,0,no,"next month, 121",no');
+  const expectedRow = ['2026-12-11','Citi','Credit Card','60','0','60','no','','0','no','next month, 121','no'];
+  const gotRow = (prow[0] || []);
+  check('parseCSV quoted row', expectedRow.join('|'), gotRow.join('|'),
+    prow.length === 1 && gotRow.length === 12 && gotRow.join('|') === expectedRow.join('|'));
+  const m1 = payoffMonths(10000, 6, 200);
+  check('payoffMonths(10000, 6, 200)', 'about 57.68', m1 === null ? 'null' : m1.toFixed(2), m1 !== null && Math.abs(m1 - 57.68) <= 0.01);
+  const m2 = payoffMonths(10000, 30, 200);
+  check('payoffMonths(10000, 30, 200)', 'null', m2 === null ? 'null' : m2.toFixed(2), m2 === null);
+  const m3 = payoffMonths(1200, 0, 100);
+  check('payoffMonths(1200, 0, 100)', '12', m3 === null ? 'null' : m3.toFixed(2), m3 !== null && round2(m3) === 12);
+  renderSelfTestResults(results);
+}
+function renderSelfTestResults(results){
+  const passCount = results.filter(function(r){ return r.pass; }).length;
+  const rows = results.map(function(r){
+    return '<div class="testRow"><div class="testName">' + esc(r.name) + '</div>' +
+      '<span class="testPill ' + (r.pass ? 'pass' : 'fail') + '">' + (r.pass ? 'PASS' : 'FAIL') + '</span>' +
+      (r.pass ? '' : '<div class="muted small" style="margin-top:6px">Expected: ' + esc(r.expected) + ' · Actual: ' + esc(r.actual) + '</div>') +
+      '</div>';
+  }).join('');
+  openSheetWith(
+    '<div class="sheetHead"><h2 class="sheetTitle">Self Test</h2><button class="iconBtn" data-act="close">' + ICON_X + '</button></div>' +
+    '<div class="muted small" style="margin-bottom:10px">' + passCount + ' of ' + results.length + ' checks passed</div>' +
+    rows +
+    '<div class="btnRow"><button class="btnPrimary" data-act="close">Done</button></div>',
+    { close: closeSheet }
+  );
+}
+
+/* ---------------- charts ---------------- */
+function showTip(el, text, x, y){
+  const old = el.querySelector('.chartTip');
+  if (old) old.remove();
+  const tip = document.createElement('div');
+  tip.className = 'chartTip';
+  tip.textContent = text;
+  el.appendChild(tip);
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let left = x - tw / 2;
+  left = Math.max(2, Math.min(left, el.clientWidth - tw - 2));
+  let top = y - th - 10;
+  if (top < 0) top = y + 10;
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+  setTimeout(function(){ if (tip.parentNode) tip.remove(); }, 2600);
+}
+function drawRing(el, pct, color, centerHTML){
+  if (!el) return;
+  const size = 240, stroke = 18, r = (size - stroke) / 2 - 4, c = size / 2;
+  const circ = 2 * Math.PI * r;
+  const p = Math.max(0, Math.min(1, amt(pct)));
+  const len = circ * p;
+  el.innerHTML =
+    '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true">' +
+    '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="#3d2230" stroke-width="' + stroke + '"/>' +
+    '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="' + stroke + '" stroke-linecap="round" stroke-dasharray="' + len.toFixed(2) + ' ' + circ.toFixed(2) + '" transform="rotate(-90 ' + c + ' ' + c + ')"/>' +
+    '</svg><div class="ringCenter">' + centerHTML + '</div>';
+}
+function drawBarChart(el, items){
+  if (!el) return;
+  if (!items || !items.length) { el.innerHTML = '<div class="muted small">No data yet.</div>'; return; }
+  const w = Math.max(el.clientWidth || 300, 260);
+  const h = 230, padT = 14, padB = 32, padX = 8;
+  const innerH = h - padT - padB, innerW = w - padX * 2;
+  const vals = items.map(function(it){ return amt(it.value); });
+  let maxV = 1;
+  vals.forEach(function(v){ if (v > maxV) maxV = v; });
+  let sum = 0;
+  vals.forEach(function(v){ sum += v; });
+  const avg = sum / vals.length;
+  const n = items.length;
+  const slot = innerW / n;
+  const barW = Math.max(4, Math.min(slot * 0.62, 36));
+  const avgY = padT + innerH * (1 - avg / maxV);
+  let svg = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">';
+  svg += '<line x1="' + padX + '" y1="' + avgY.toFixed(1) + '" x2="' + (w - padX) + '" y2="' + avgY.toFixed(1) + '" stroke="#34d399" stroke-width="2" stroke-dasharray="6 6"/>';
+  svg += '<line x1="0" y1="' + (h - padB) + '" x2="' + w + '" y2="' + (h - padB) + '" stroke="#3d2230" stroke-width="1"/>';
+  const k = Math.max(1, Math.ceil(n / 8));
+  items.forEach(function(it, i){
+    const v = vals[i];
+    const x = padX + slot * i + (slot - barW) / 2;
+    const bh = Math.max(2, innerH * (v / maxV));
+    const y = h - padB - bh;
+    svg += '<rect data-idx="' + i + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="5" fill="#f87189"/>';
+    if (i % k === 0 || i === n - 1) {
+      svg += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (h - 10) + '" fill="#c9a3b3" font-size="11" text-anchor="middle">' + esc(it.label) + '</text>';
+    }
+  });
+  svg += '</svg>';
+  el.innerHTML = svg;
+  el.querySelectorAll('rect[data-idx]').forEach(function(r){
+    r.addEventListener('click', function(){
+      const i = Number(r.dataset.idx);
+      const it = items[i];
+      showTip(el, (it.tip || it.label) + ' · ' + money(it.value), Number(r.getAttribute('x')) + barW / 2, Number(r.getAttribute('y')));
+    });
+  });
+}
+function drawLineChart(el, points){
+  if (!el) return;
+  if (!points || !points.length) { el.innerHTML = '<div class="muted small">No data yet.</div>'; return; }
+  const w = Math.max(el.clientWidth || 300, 260);
+  const h = 220, padT = 16, padB = 32, padX = 12;
+  const innerH = h - padT - padB, innerW = w - padX * 2;
+  const vals = points.map(function(p){ return amt(p.value); });
+  let maxV = 1, minV = 0;
+  vals.forEach(function(v){ if (v > maxV) maxV = v; if (v < minV) minV = v; });
+  let sum = 0;
+  vals.forEach(function(v){ sum += v; });
+  const avg = sum / vals.length;
+  const n = points.length;
+  const span = Math.max(1, maxV - minV);
+  const xAt = function(i){ return n === 1 ? padX + innerW / 2 : padX + innerW * i / (n - 1); };
+  const yAt = function(v){ return padT + innerH * (1 - (v - minV) / span); };
+  let svg = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">';
+  const avgY = yAt(avg);
+  svg += '<line x1="' + padX + '" y1="' + avgY.toFixed(1) + '" x2="' + (w - padX) + '" y2="' + avgY.toFixed(1) + '" stroke="#34d399" stroke-width="2" stroke-dasharray="6 6"/>';
+  svg += '<line x1="0" y1="' + (h - padB) + '" x2="' + w + '" y2="' + (h - padB) + '" stroke="#3d2230" stroke-width="1"/>';
+  let d = '';
+  points.forEach(function(p, i){ d += (i === 0 ? 'M' : 'L') + xAt(i).toFixed(1) + ' ' + yAt(amt(p.value)).toFixed(1); });
+  svg += '<path d="' + d + '" fill="none" stroke="#f87189" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  const k = Math.max(1, Math.ceil(n / 6));
+  points.forEach(function(p, i){
+    if (i % k === 0 || i === n - 1) {
+      svg += '<text x="' + xAt(i).toFixed(1) + '" y="' + (h - 10) + '" fill="#c9a3b3" font-size="11" text-anchor="middle">' + esc(p.label) + '</text>';
+    }
+  });
+  points.forEach(function(p, i){
+    svg += '<circle data-idx="' + i + '" cx="' + xAt(i).toFixed(1) + '" cy="' + yAt(amt(p.value)).toFixed(1) + '" r="6" fill="#f87189"/>';
+  });
+  svg += '</svg>';
+  el.innerHTML = svg;
+  el.querySelectorAll('circle[data-idx]').forEach(function(c){
+    c.addEventListener('click', function(){
+      const i = Number(c.dataset.idx);
+      const p = points[i];
+      showTip(el, (p.tip || p.label) + ' · ' + money(p.value), Number(c.getAttribute('cx')), Number(c.getAttribute('cy')));
+    });
+  });
+}
+function categoryRowsHTML(entries, total){
+  if (!entries.length) return '<div class="muted small">Nothing logged for this period.</div>';
+  return entries.map(function(e){
+    const pct = total > 0 ? (e.value / total) * 100 : 0;
+    return '<div class="catRow"><div class="catTop"><div class="catName">' + esc(e.name) + '</div>' +
+      '<div><span class="catAmt">' + money(e.value) + '</span><span class="muted small"> ' + pct.toFixed(0) + '%</span></div></div>' +
+      '<div class="catBar"><div class="catBarFill" style="width:' + Math.min(100, pct).toFixed(1) + '%"></div></div></div>';
+  }).join('');
+}
+
+/* ---------------- screen: HOME ---------------- */
+function renderHome(el){
+  const totals = monthlyTotals(data.payments);
+  let html = '';
+  if (totals.length) {
+    const latestDate = latestLoggedDate();
+    if (latestDate && daysSince(latestDate) > 30) {
+      html += '<div class="bannerCard"><div><div class="bannerTitle">Time to log this month\'s bills</div>' +
+        '<div class="muted small">Last logged ' + esc(formatDateShort(latestDate)) + '</div></div>' +
+        '<button class="linkBtn" data-act="openLog">Log Month</button></div>';
+    }
+  }
+  const lastBackup = data.settings.lastBackupDate;
+  if (!lastBackup || daysSince(lastBackup) > 30) {
+    html += '<div class="bannerCard"><div><div class="bannerTitle">Back up your data</div>' +
+      '<div class="muted small">' + (lastBackup ? 'Last backup ' + esc(formatDateShort(lastBackup)) : 'No backup yet') + '</div></div>' +
+      '<button class="linkBtn" data-act="backupNow">Backup Now</button></div>';
+  }
+  if (!totals.length) {
+    html += '<div class="card"><div class="label">THIS MONTH</div><div class="emptyState">No bills logged yet</div>' +
+      '<div class="btnRow"><button class="btnPrimary" data-act="openLog">Log Month</button><button class="btnSecondary" data-act="importCsv">Import CSV</button></div></div>';
+  } else {
+    const latest = totals[totals.length - 1];
+    const avg = averageOfTotals(totals);
+    const ratio = avg > 0 ? latest.total / avg : 0;
+    const over = latest.total > avg;
+    const diff = round2(Math.abs(latest.total - avg));
+    const repaid = monthRepaid(latest.month);
+    const latestDate = latestLoggedDate();
+    html += '<div class="card"><div class="label">THIS MONTH</div>' +
+      '<div id="homeRing" class="ringWrap"></div>' +
+      '<div class="ringLine">' + (over ? money(diff) + ' over your average' : money(diff) + ' under your average') + '</div>' +
+      '<div class="muted small centerMuted">Logged ' + esc(formatDateShort(latestDate)) + '. Dad repaid: ' + (repaid ? 'Yes' : 'No') + '.</div>' +
+      '<div class="btnRow"><button class="btnPrimary" data-act="openLog">Log Month</button>' +
+      '<button class="btnSecondary" data-act="toggleRepaid">' + (repaid ? '✓ Dad Repaid' : 'Dad Repaid') + '</button></div>' +
+      '<div class="label sectionGap">WHERE IT WENT</div>' +
+      categoryRowsHTML(Object.keys(categoryTotalsForMonth(latest.month, data.payments)).map(function(c){
+        return { name: c, value: categoryTotalsForMonth(latest.month, data.payments)[c] };
+      }).sort(function(a, b){ return b.value - a.value; }), latest.total) +
+      '<div style="margin-top:16px"><button class="linkBtn" data-act="openMonths">See all months</button></div></div>';
+  }
+  el.innerHTML = html;
+  if (totals.length) {
+    const latest = totals[totals.length - 1];
+    const avg = averageOfTotals(totals);
+    const ratio = avg > 0 ? latest.total / avg : 0;
+    const over = latest.total > avg;
+    drawRing(document.getElementById('homeRing'), ratio, over ? '#f87189' : '#34d399',
+      '<div class="ringBig">' + money(latest.total) + '</div><div class="ringSub muted">vs ' + money(avg) + ' avg</div>');
+  }
+  el.querySelectorAll('[data-act]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const act = btn.dataset.act;
+      if (act === 'openLog') renderLogSheet(null, null);
+      else if (act === 'importCsv') document.getElementById('csvInput').click();
+      else if (act === 'backupNow') exportJSON();
+      else if (act === 'openMonths') openView('months');
+      else if (act === 'toggleRepaid') {
+        const t = monthlyTotals(data.payments);
+        if (t.length) toggleMonthRepaid(t[t.length - 1].month);
+      }
+    });
+  });
+}
+
+/* ---------------- screen: MONTHS ---------------- */
+function renderMonths(el){
+  const totals = monthlyTotals(data.payments);
+  if (!totals.length) {
+    el.innerHTML = '<div class="card"><div class="emptyState">No months logged yet.</div></div>';
+    return;
+  }
+  const avg = averageOfTotals(totals);
+  const list = totals.slice().reverse();
+  const cards = list.map(function(t){
+    const dateStr = monthDate(t.month);
+    const diff = round2(t.total - avg);
+    const pct = avg > 0 ? Math.abs(diff) / avg * 100 : 0;
+    const repaid = monthRepaid(t.month);
+    const dateLabel = dateStr ? (formatDateShort(dateStr) + ', ' + t.month.slice(0, 4)) : formatMonthLabel(t.month);
+    const delta = diff === 0 ? 'on average' : (diff < 0 ? '−' : '+') + money(Math.abs(diff)) + ' (' + pct.toFixed(1) + '%)';
+    return '<div class="card monthCard" data-month="' + esc(t.month) + '">' +
+      '<div class="monthTop"><div><div class="monthDate">' + esc(dateLabel) + '</div><div class="monthTotal">' + money(t.total) + '</div></div>' +
+      '<div class="monthDelta ' + (diff < 0 ? 'green' : 'pink') + '">' + esc(delta) + '</div></div>' +
+      '<div class="monthActions">' +
+      '<button class="linkBtn" data-act="repaid" data-month="' + esc(t.month) + '">' + (repaid ? '✓ Dad repaid' : 'Dad repaid') + '</button>' +
+      '<button class="linkBtn" data-act="open" data-month="' + esc(t.month) + '">Edit</button></div></div>';
+  }).join('');
+  el.innerHTML = '<div class="label">LOGGED MONTHS</div>' + cards;
+  el.querySelectorAll('.monthCard').forEach(function(card){
+    card.addEventListener('click', function(ev){
+      if (ev.target.closest('button')) return;
+      renderLogSheet(card.dataset.month, monthDate(card.dataset.month));
+    });
+  });
+  el.querySelectorAll('[data-act]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if (btn.dataset.act === 'repaid') toggleMonthRepaid(btn.dataset.month);
+      else renderLogSheet(btn.dataset.month, monthDate(btn.dataset.month));
+    });
+  });
+}
+
+/* ---------------- screen: LOG MONTH SHEET ---------------- */
+function renderLogSheet(editMonth, editDate){
+  const isEdit = !!editMonth;
+  let dateStr = editDate || (isEdit ? (monthDate(editMonth) || todayStr()) : todayStr());
+  if (!parseDateParts(dateStr)) dateStr = todayStr();
+  const rows = [];
+  if (isEdit) {
+    const ps = data.payments.filter(function(p){ return p.month === editMonth; })
+      .sort(function(a, b){ return a.date < b.date ? -1 : 1; });
+    ps.forEach(function(p){
+      rows.push({
+        billId: p.billId, name: billName(p.billId), isNew: false,
+        paid: p.paid === null ? '' : String(p.paid),
+        billed: p.billed === null ? '' : String(p.billed),
+        adjustment: p.adjustment === null ? '' : String(p.adjustment),
+        autopay: !!p.autopay, note: p.note || '', expanded: false
+      });
+    });
+  } else {
+    data.bills.filter(function(b){ return b.active; }).forEach(function(b){
+      const last = lastPaymentForBill(b.id);
+      rows.push({
+        billId: b.id, name: b.name, isNew: false,
+        paid: last && last.paid !== null ? String(last.paid) : '',
+        billed: '', adjustment: '',
+        autopay: last ? !!last.autopay : false, note: '', expanded: false
+      });
+    });
+  }
+  logState = { editMonth: editMonth, dateStr: dateStr, rows: rows };
+  renderLogSheetUI();
+}
+function logRowHTML(row, idx){
+  const head = row.isNew
+    ? '<div class="newBillFields"><input data-field="name" placeholder="Bill name" value="' + esc(row.name) + '">' +
+      '<select data-field="category">' + CATEGORIES.map(function(c){
+        return '<option value="' + esc(c) + '"' + (row.category === c ? ' selected' : '') + '>' + esc(c) + '</option>';
+      }).join('') + '</select></div>'
+    : '<div class="billName">' + esc(row.name) + '</div>';
+  return '<div class="billRow" data-idx="' + idx + '">' +
+    '<div class="billRowHead">' + head + '<input class="paidInput" inputmode="decimal" data-field="paid" placeholder="Paid" value="' + esc(row.paid) + '"></div>' +
+    '<div class="billRowBtns">' +
+    '<button class="miniBtn' + (row.expanded ? ' on' : '') + '" data-act="more" data-idx="' + idx + '">More</button>' +
+    '<button class="miniBtn' + (row.autopay ? ' on' : '') + '" data-act="autopay" data-idx="' + idx + '">Autopay' + (row.autopay ? ' ✓' : '') + '</button>' +
+    '<button class="miniBtn danger" data-act="removeRow" data-idx="' + idx + '">Remove</button></div>' +
+    (row.expanded ? '<div class="moreBox">' +
+      '<div class="miniField"><span class="muted small">Billed</span><input inputmode="decimal" data-field="billed" placeholder="Billed" value="' + esc(row.billed) + '"></div>' +
+      '<div class="miniField"><span class="muted small">Adjustment</span><input inputmode="decimal" data-field="adjustment" placeholder="Adjustment" value="' + esc(row.adjustment) + '"></div>' +
+      '<div class="miniField"><span class="muted small">Note</span><input data-field="note" placeholder="Note" value="' + esc(row.note) + '"></div></div>' : '') +
+    '</div>';
+}
+function renderLogSheetUI(){
+  const s = logState;
+  const html =
+    '<div class="sheetHead"><h2 class="sheetTitle">Log Month</h2><button class="iconBtn" data-act="cancel">' + ICON_X + '</button></div>' +
+    '<div class="miniField"><span class="muted small">Date</span><input type="date" id="logDate" value="' + slashToIso(s.dateStr) + '"></div>' +
+    '<div id="billRows">' + s.rows.map(logRowHTML).join('') + '</div>' +
+    '<button class="linkBtn" data-act="addBill">+ Add bill</button>' +
+    (s.editMonth ? '<div style="margin-top:12px"><button class="linkBtn" data-act="deleteMonth">Delete this month</button></div>' : '') +
+    '<div class="sheetFooter"><div class="totalBig" id="runTotal">$0.00</div>' +
+    '<div class="footerBtns"><button class="btnPrimary" data-act="save">Save</button><button class="btnSecondary" data-act="cancel">Cancel</button></div></div>';
+  openSheetWith(html, {
+    cancel: closeSheet,
+    save: saveLogMonth,
+    addBill: function(){
+      collectLogValues();
+      s.rows.push({ billId: '', name: '', category: 'Other', paid: '', billed: '', adjustment: '', autopay: false, note: '', expanded: true, isNew: true });
+      renderLogSheetUI();
+    },
+    deleteMonth: function(){ confirmDeleteMonth(s.editMonth); }
+  });
+  sheetContent.querySelectorAll('[data-act]').forEach(function(el){
+    const act = el.dataset.act;
+    const idx = Number(el.dataset.idx);
+    if (act === 'more') el.addEventListener('click', function(){ collectLogValues(); s.rows[idx].expanded = !s.rows[idx].expanded; renderLogSheetUI(); });
+    else if (act === 'autopay') el.addEventListener('click', function(){ collectLogValues(); s.rows[idx].autopay = !s.rows[idx].autopay; renderLogSheetUI(); });
+    else if (act === 'removeRow') el.addEventListener('click', function(){ collectLogValues(); s.rows.splice(idx, 1); renderLogSheetUI(); });
+  });
+  const dateEl = document.getElementById('logDate');
+  if (dateEl) dateEl.addEventListener('change', function(){ logState.dateStr = isoToSlash(dateEl.value); });
+  sheetContent.querySelectorAll('input[data-field],select[data-field]').forEach(function(inp){
+    inp.addEventListener('input', function(){
+      const rowEl = inp.closest('.billRow');
+      if (!rowEl) return;
+      const idx = Number(rowEl.dataset.idx);
+      const row = logState.rows[idx];
+      if (!row) return;
+      row[inp.dataset.field] = inp.value.trim();
+      if (inp.dataset.field === 'billed' || inp.dataset.field === 'adjustment') {
+        const b = toAmountOrNull(row.billed), a = toAmountOrNull(row.adjustment);
+        if (b !== null && a !== null) {
+          row.paid = String(round2(b - a));
+          const paidEl = rowEl.querySelector('[data-field="paid"]');
+          if (paidEl) paidEl.value = row.paid;
+        }
+      }
+      updateRunTotal();
+    });
+  });
+  updateRunTotal();
+}
+function collectLogValues(){
+  if (!logState) return;
+  const rowsEl = document.getElementById('billRows');
+  if (!rowsEl) return;
+  rowsEl.querySelectorAll('.billRow').forEach(function(rowEl){
+    const idx = Number(rowEl.dataset.idx);
+    const row = logState.rows[idx];
+    if (!row) return;
+    const get = function(f){
+      const el = rowEl.querySelector('[data-field="' + f + '"]');
+      return el ? el.value.trim() : (row[f] === undefined ? '' : String(row[f]));
+    };
+    row.paid = get('paid');
+    row.billed = get('billed');
+    row.adjustment = get('adjustment');
+    row.note = get('note');
+    if (row.isNew) { row.name = get('name'); row.category = get('category'); }
+  });
+  const dateEl = document.getElementById('logDate');
+  if (dateEl && dateEl.value) logState.dateStr = isoToSlash(dateEl.value);
+}
+function updateRunTotal(){
+  const el = document.getElementById('runTotal');
+  if (!el) return;
+  let sum = 0;
+  document.getElementById('sheetContent').querySelectorAll('[data-field="paid"]').forEach(function(inp){ sum += amt(inp.value); });
+  el.textContent = money(sum);
+}
+function saveLogMonth(){
+  collectLogValues();
+  const s = logState;
+  if (!parseDateParts(s.dateStr)) { showBanner('Pick a valid date.', true); return; }
+  const month = monthOfDate(s.dateStr);
+  data.payments = data.payments.filter(function(p){ return p.month !== month; });
+  s.rows.forEach(function(row){
+    const paidNum = toAmountOrNull(row.paid);
+    const billedNum = toAmountOrNull(row.billed);
+    const adjNum = toAmountOrNull(row.adjustment);
+    let paid = paidNum;
+    if (paid === null && billedNum !== null && adjNum !== null) paid = round2(billedNum - adjNum);
+    let billId = row.billId;
+    if (row.isNew) {
+      const nm = String(row.name || '').trim();
+      if (!nm) return;
+      let bill = data.bills.find(function(b){ return String(b.name).trim().toLowerCase() === nm.toLowerCase(); });
+      if (!bill) {
+        bill = { id: uid(), name: nm, category: CATEGORIES.indexOf(row.category) >= 0 ? row.category : 'Other', active: true };
+        data.bills.push(bill);
+      }
+      billId = bill.id;
+    }
+    if (paid === null) return;
+    data.payments.push({
+      id: uid(), billId: billId, date: s.dateStr, month: month,
+      billed: billedNum, adjustment: adjNum, paid: round2(paid),
+      autopay: !!row.autopay, note: String(row.note || '')
+    });
+  });
+  const rec = data.months.find(function(m){ return m.month === month; });
+  if (!rec) data.months.push({ month: month, dadRepaid: false });
+  if (save()) {
+    closeSheet();
+    render();
+    showBanner('Saved ' + formatMonthLabel(month) + '.', false);
+  }
+}
+function confirmDeleteMonth(month){
+  confirmSheet('Delete ' + formatMonthLabel(month) + '?', 'This removes every payment logged for that month.', 'Delete Month', function(){
+    data.payments = data.payments.filter(function(p){ return p.month !== month; });
+    data.months = data.months.filter(function(m){ return m.month !== month; });
+    if (save()) { closeSheet(); render(); showBanner('Month deleted.', false); }
+  });
+}
+
+/* ---------------- screen: CHARTS ---------------- */
+function renderCharts(el){
+  const years = yearsInData();
+  let html = '<div class="pills">' + ['all'].concat(years).map(function(y){
+    return '<button class="pill' + (chartYear === y ? ' active' : '') + '" data-year="' + esc(y) + '">' + (y === 'all' ? 'All' : esc(y)) + '</button>';
+  }).join('') + '</div>';
+  const payments = filterByYear(data.payments, chartYear);
+  const totals = monthlyTotals(payments);
+  if (!data.payments.length) {
+    el.innerHTML = html + '<div class="card"><div class="emptyState">No data yet.</div></div>';
+    wireYearPills(el);
+    return;
+  }
+  if (!chartBillId || !data.bills.some(function(b){ return b.id === chartBillId; })) {
+    const sorted = data.bills.slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); });
+    chartBillId = sorted.length ? sorted[0].id : '';
+  }
+  html += '<div class="card"><div class="label">TOTAL PER MONTH</div><div id="chartTotal" class="chartBox"></div></div>';
+  html += '<div class="card"><div class="label">ONE BILL OVER TIME</div>' +
+    '<select id="billSelect">' + data.bills.slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); }).map(function(b){
+      return '<option value="' + esc(b.id) + '"' + (b.id === chartBillId ? ' selected' : '') + '>' + esc(b.name) + (b.active ? '' : ' (ended)') + '</option>';
+    }).join('') + '</select>' +
+    '<div id="chartBill" class="chartBox" style="margin-top:14px"></div></div>';
+  html += '<div class="card"><div class="label">AVERAGE MONTH PER YEAR</div><div id="chartYearAvg" class="chartBox"></div></div>';
+  html += '<div class="card"><div class="label">BY CATEGORY</div><div id="catChart"></div></div>';
+  el.innerHTML = html;
+  wireYearPills(el);
+  const sel = document.getElementById('billSelect');
+  if (sel) sel.addEventListener('change', function(){ chartBillId = sel.value; drawBillChart(); });
+  drawBarChart(document.getElementById('chartTotal'), totals.map(function(t){
+    return { label: formatMonthShort(t.month), value: t.total, tip: formatMonthLabel(t.month) };
+  }));
+  drawBillChart();
+  drawBarChart(document.getElementById('chartYearAvg'), yearlyTotals(payments).map(function(y){
+    return { label: y.year, value: y.avg, tip: y.year + ' average' };
+  }));
+  const cats = categoryTotals(payments);
+  let catTotal = 0;
+  Object.keys(cats).forEach(function(c){ catTotal += cats[c]; });
+  document.getElementById('catChart').innerHTML = categoryRowsHTML(
+    Object.keys(cats).map(function(c){ return { name: c, value: cats[c] }; }).sort(function(a, b){ return b.value - a.value; }), catTotal);
+}
+function drawBillChart(){
+  const el = document.getElementById('chartBill');
+  if (!el) return;
+  const payments = data.payments.filter(function(p){
+    return p.billId === chartBillId && p.month && p.month !== 'UNKNOWN';
+  }).sort(function(a, b){ return a.month < b.month ? -1 : 1; });
+  if (!payments.length) { el.innerHTML = '<div class="muted small">No data for this bill.</div>'; return; }
+  drawLineChart(el, payments.map(function(p){
+    return { label: formatMonthShort(p.month), value: amt(p.paid), tip: formatMonthLabel(p.month) + ' · ' + billName(p.billId) };
+  }));
+}
+function wireYearPills(el){
+  el.querySelectorAll('.pill[data-year]').forEach(function(p){
+    p.addEventListener('click', function(){
+      chartYear = p.dataset.year;
+      renderCharts(el);
+    });
+  });
+}
+
+/* ---------------- screen: STATS ---------------- */
+function billChange(payments, billId){
+  const byYear = {};
+  payments.forEach(function(p){
+    if (p.billId !== billId || !p.month || p.month === 'UNKNOWN') return;
+    const y = p.month.slice(0, 4);
+    if (!byYear[y]) byYear[y] = { sum: 0, count: 0 };
+    byYear[y].sum += amt(p.paid);
+    byYear[y].count += 1;
+  });
+  const years = Object.keys(byYear).sort();
+  if (years.length < 2) return null;
+  const first = byYear[years[0]].sum / byYear[years[0]].count;
+  const last = byYear[years[years.length - 1]].sum / byYear[years[years.length - 1]].count;
+  if (first <= 0) return null;
+  return ((last - first) / first) * 100;
+}
+function billRowsFor(payments){
+  const rows = [];
+  data.bills.forEach(function(b){
+    const st = billStats(payments, b.id);
+    if (!st) return;
+    rows.push({ bill: b, months: st.count, average: st.average, lowest: st.lowest, highest: st.highest, total: st.total, change: billChange(payments, b.id) });
+  });
+  rows.sort(function(a, b){
+    const col = statsSort.col, dir = statsSort.dir;
+    let va, vb;
+    if (col === 'bill') { va = String(a.bill.name).toLowerCase(); vb = String(b.bill.name).toLowerCase(); return dir * va.localeCompare(vb); }
+    if (col === 'months') { va = a.months; vb = b.months; }
+    else if (col === 'average') { va = a.average; vb = b.average; }
+    else if (col === 'lowest') { va = a.lowest.v; vb = b.lowest.v; }
+    else if (col === 'highest') { va = a.highest.v; vb = b.highest.v; }
+    else if (col === 'total') { va = a.total; vb = b.total; }
+    else { va = a.change === null ? -Infinity : a.change; vb = b.change === null ? -Infinity : b.change; }
+    return dir * (va - vb);
+  });
+  return rows;
+}
+function renderStats(el){
+  const years = yearsInData();
+  let html = '<div class="pills">' + ['all'].concat(years).map(function(y){
+    return '<button class="pill' + (statsYear === y ? ' active' : '') + '" data-year="' + esc(y) + '">' + (y === 'all' ? 'All' : esc(y)) + '</button>';
+  }).join('') + '</div>';
+  const payments = filterByYear(data.payments, statsYear);
+  const totals = monthlyTotals(payments);
+  if (!totals.length) {
+    el.innerHTML = html + '<div class="card"><div class="emptyState">No data yet.</div></div>';
+    wireStatsPills(el);
+    return;
+  }
+  let hi = totals[0], lo = totals[0];
+  totals.forEach(function(t){ if (t.total > hi.total) hi = t; if (t.total < lo.total) lo = t; });
+  const avg = averageOfTotals(totals);
+  const med = medianOf(totals.map(function(t){ return t.total; }));
+  html += '<div class="card"><div class="label">MONTHLY TOTALS</div><div class="tiles">' +
+    '<div class="tile"><div class="tileLabel">Highest</div><div class="tileBig">' + money(hi.total) + '</div><div class="tileMuted">' + esc(formatMonthLabel(hi.month)) + '</div></div>' +
+    '<div class="tile"><div class="tileLabel">Lowest</div><div class="tileBig">' + money(lo.total) + '</div><div class="tileMuted">' + esc(formatMonthLabel(lo.month)) + '</div></div>' +
+    '<div class="tile"><div class="tileLabel">Average</div><div class="tileBig">' + money(avg) + '</div><div class="tileMuted">' + totals.length + ' months logged</div></div>' +
+    '<div class="tile"><div class="tileLabel">Median</div><div class="tileBig">' + money(med) + '</div><div class="tileMuted">' + totals.length + ' months logged</div></div>' +
+    '</div></div>';
+  const rows = billRowsFor(payments);
+  const arrow = function(col){ return statsSort.col === col ? (statsSort.dir > 0 ? ' ▲' : ' ▼') : ''; };
+  html += '<div class="card"><div class="label">BY BILL</div><div class="tableScroll"><table class="billTable"><thead><tr>' +
+    '<th data-col="bill">Bill' + arrow('bill') + '</th>' +
+    '<th data-col="months">Months' + arrow('months') + '</th>' +
+    '<th data-col="average">Average' + arrow('average') + '</th>' +
+    '<th data-col="lowest">Lowest' + arrow('lowest') + '</th>' +
+    '<th data-col="highest">Highest' + arrow('highest') + '</th>' +
+    '<th data-col="total">Total' + arrow('total') + '</th>' +
+    '<th data-col="change">Change' + arrow('change') + '</th>' +
+    '</tr></thead><tbody>' +
+    rows.map(function(r){
+      return '<tr' + (r.bill.active ? '' : ' class="dim"') + '><td>' + esc(r.bill.name) + '</td><td>' + r.months + '</td>' +
+        '<td>' + money(r.average) + '</td>' +
+        '<td>' + money(r.lowest.v) + ' <span class="muted small">' + esc(formatMonthLabel(r.lowest.month)) + '</span></td>' +
+        '<td>' + money(r.highest.v) + ' <span class="muted small">' + esc(formatMonthLabel(r.highest.month)) + '</span></td>' +
+        '<td>' + money(r.total) + '</td>' +
+        '<td>' + (r.change === null ? '—' : (r.change >= 0 ? '+' : '') + r.change.toFixed(1) + '%') + '</td></tr>';
+    }).join('') + '</tbody></table></div></div>';
+  html += '<div class="card"><div class="label">BY YEAR</div>' +
+    yearlyTotals(payments).map(function(y, i){
+      return '<div class="listRow' + (i === 0 ? ' first' : '') + '"><div class="bold">' + esc(y.year) + '</div>' +
+        '<div>' + money(y.total) + '</div><div class="muted small">avg ' + money(y.avg) + '</div><div class="muted small">' + y.count + ' months</div></div>';
+    }).join('') + '</div>';
+  let allPaid = 0, own = 0;
+  payments.forEach(function(p){ allPaid += amt(p.paid); own += amt(p.adjustment); });
+  const notRepaid = data.months.filter(function(m){ return !m.dadRepaid; }).length;
+  html += '<div class="card"><div class="label">TOTALS</div>' +
+    '<div class="listRow first"><div>All time paid</div><div class="bold">' + money(allPaid) + '</div></div>' +
+    '<div class="listRow"><div>My own portion (adjustments)</div><div class="bold">' + money(own) + '</div></div>' +
+    '<div class="listRow"><div>Months Dad has not repaid</div><div class="bold">' + notRepaid + '</div></div></div>';
+  const review = data.payments.filter(function(p){ return p.date === 'UNKNOWN' || p.paid === null; });
+  if (review.length) {
+    html += '<div class="card"><div class="label">NEEDS REVIEW</div>' +
+      review.map(function(p, i){
+        return '<button class="listRow setRow' + (i === review.length - 1 ? ' last' : '') + '" data-act="review" data-id="' + esc(p.id) + '">' +
+          '<span>' + esc(billName(p.billId)) + '</span>' +
+          '<span class="muted small">' + esc(p.date) + ' · ' + moneyOrUnknown(p.paid) + '</span>' +
+          '<span class="chev">›</span></button>';
+      }).join('') + '</div>';
+  }
+  el.innerHTML = html;
+  wireStatsPills(el);
+  el.querySelectorAll('.billTable th[data-col]').forEach(function(th){
+    th.addEventListener('click', function(){
+      const col = th.dataset.col;
+      if (statsSort.col === col) statsSort.dir = -statsSort.dir;
+      else { statsSort.col = col; statsSort.dir = 1; }
+      renderStats(el);
+    });
+  });
+  el.querySelectorAll('[data-act="review"]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const p = data.payments.find(function(x){ return x.id === btn.dataset.id; });
+      if (p) openPaymentSheet(p);
+    });
+  });
+}
+function wireStatsPills(el){
+  el.querySelectorAll('.pill[data-year]').forEach(function(p){
+    p.addEventListener('click', function(){ statsYear = p.dataset.year; renderStats(el); });
+  });
+}
+function openPaymentSheet(p){
+  let autopayState = !!p.autopay;
+  const options = data.bills.map(function(b){
+    return '<option value="' + esc(b.id) + '"' + (b.id === p.billId ? ' selected' : '') + '>' + esc(b.name) + '</option>';
+  }).join('');
+  openSheetWith(
+    '<div class="sheetHead"><h2 class="sheetTitle">Edit Payment</h2><button class="iconBtn" data-act="cancel">' + ICON_X + '</button></div>' +
+    '<div class="miniField"><span class="muted small">Bill</span><select id="peBill">' + options + '</select></div>' +
+    '<div class="miniField"><span class="muted small">Date (YYYY/MM/DD or UNKNOWN)</span><input id="peDate" value="' + esc(p.date) + '"></div>' +
+    '<div class="fieldGrid">' +
+      '<div class="miniField"><span class="muted small">Billed</span><input id="peBilled" inputmode="decimal" value="' + (p.billed === null ? '' : p.billed) + '"></div>' +
+      '<div class="miniField"><span class="muted small">Adjustment</span><input id="peAdjustment" inputmode="decimal" value="' + (p.adjustment === null ? '' : p.adjustment) + '"></div>' +
+    '</div>' +
+    '<div class="miniField"><span class="muted small">Paid</span><input id="pePaid" inputmode="decimal" value="' + (p.paid === null ? '' : p.paid) + '"></div>' +
+    '<div class="miniField"><span class="muted small">Autopay</span><button class="miniBtn' + (autopayState ? ' on' : '') + '" id="peAutopay">Autopay' + (autopayState ? ' ✓' : '') + '</button></div>' +
+    '<div class="miniField"><span class="muted small">Note</span><input id="peNote" value="' + esc(p.note || '') + '"></div>' +
+    '<div class="btnRow"><button class="btnPrimary" data-act="yes">Save</button><button class="btnSecondary" data-act="remove">Delete</button></div>',
+    {
+      cancel: closeSheet,
+      yes: function(){
+        const dateVal = document.getElementById('peDate').value.trim();
+        const parts = parseDateParts(dateVal);
+        p.billId = document.getElementById('peBill').value;
+        p.date = parts ? dateVal : 'UNKNOWN';
+        p.month = parts ? monthOfDate(dateVal) : 'UNKNOWN';
+        p.billed = toAmountOrNull(document.getElementById('peBilled').value);
+        p.adjustment = toAmountOrNull(document.getElementById('peAdjustment').value);
+        p.paid = toAmountOrNull(document.getElementById('pePaid').value);
+        p.autopay = autopayState;
+        p.note = document.getElementById('peNote').value.trim();
+        if (save()) { closeSheet(); render(); showBanner('Payment updated.', false); }
+      },
+      remove: function(){
+        data.payments = data.payments.filter(function(x){ return x.id !== p.id; });
+        if (save()) { closeSheet(); render(); showBanner('Payment deleted.', false); }
+      }
+    }
+  );
+  const ap = document.getElementById('peAutopay');
+  if (ap) ap.addEventListener('click', function(){
+    autopayState = !autopayState;
+    ap.classList.toggle('on', autopayState);
+    ap.textContent = 'Autopay' + (autopayState ? ' ✓' : '');
+  });
+}
+
+/* ---------------- screen: SBA ---------------- */
+function renderSBA(el){
+  const start = amt(data.sba.startingBalance);
+  const current = currentSBABalance();
+  const pct = start > 0 ? Math.max(0, Math.min(1, (start - current) / start)) : 0;
+  const P = avgSBAPayment();
+  const months = payoffMonths(current, amt(data.sba.apr), P);
+  const boldLine = months !== null ? 'Paid off by ' + addMonthsLabel(todayStr(), Math.ceil(months))
+    : (P > 0 ? 'Payment does not cover interest' : 'Log an SBA payment to project payoff');
+  const mutedLine = months !== null ? 'About ' + Math.ceil(months) + ' months at ' + money(P) + '/month' : 'Current payment ' + money(P) + '/month';
+  let html = '<div class="card"><div class="label">PROGRESS</div>' +
+    '<div id="sbaRing" class="ringWrap"></div>' +
+    '<div class="ringLine">' + esc(boldLine) + '</div>' +
+    '<div class="muted small centerMuted">' + esc(mutedLine) + '</div>' +
+    '<div class="tiles sectionGap">' +
+      '<div class="tile"><div class="tileLabel">Total paid to SBA</div><div class="tileBig">' + money(sbaTotalPaid()) + '</div><div class="tileMuted">all logged payments</div></div>' +
+      '<div class="tile"><div class="tileLabel">Avg monthly payment</div><div class="tileBig">' + money(P) + '</div><div class="tileMuted">last 6 logged months</div></div>' +
+      '<div class="tile"><div class="tileLabel">Percent paid off</div><div class="tileBig">' + (pct * 100).toFixed(1) + '%</div><div class="tileMuted">of starting balance</div></div>' +
+      '<div class="tile"><div class="tileLabel">APR</div><div class="tileBig">' + amt(data.sba.apr).toFixed(2) + '%</div><div class="tileMuted">starting ' + money(start) + '</div></div>' +
+    '</div></div>';
+  html += '<div class="card"><div class="label">BALANCE OVER TIME</div><div id="sbaChart" class="chartBox"></div></div>';
+  html += '<div class="card"><div class="label">SETUP</div>' +
+    '<div class="fieldGrid">' +
+      '<div class="miniField"><span class="muted small">Starting balance</span><input id="sbaStart" inputmode="decimal" value="' + (start ? String(start) : '') + '" placeholder="0"></div>' +
+      '<div class="miniField"><span class="muted small">APR %</span><input id="sbaApr" inputmode="decimal" value="' + (amt(data.sba.apr) ? String(amt(data.sba.apr)) : '') + '" placeholder="0"></div>' +
+    '</div>' +
+    '<button class="btnPrimary" id="sbaSaveSetup">Save</button>' +
+    '<div class="label sectionGap">LOG STATEMENT BALANCE</div>' +
+    '<div class="fieldGrid">' +
+      '<div class="miniField"><span class="muted small">Date</span><input type="date" id="sbaSnapDate" value="' + todayIso() + '"></div>' +
+      '<div class="miniField"><span class="muted small">Balance</span><input id="sbaSnapBalance" inputmode="decimal" placeholder="0"></div>' +
+    '</div>' +
+    '<button class="btnSecondary" id="sbaAddSnap">Add Snapshot</button>' +
+    '<div class="label sectionGap">SNAPSHOTS</div>' +
+    (data.sba.snapshots.length
+      ? data.sba.snapshots.slice().sort(function(a, b){ return a.date < b.date ? 1 : -1; }).map(function(s, i){
+          return '<div class="listRow' + (i === 0 ? ' first' : '') + '"><div>' + esc(formatDateShort(s.date)) + ', ' + esc(s.date.slice(0, 4)) + '</div>' +
+            '<div class="bold">' + money(s.balance) + '</div>' +
+            '<button class="miniBtn danger" data-del="' + esc(s.id) + '">Remove</button></div>';
+        }).join('')
+      : '<div class="muted small">No snapshots yet. Add one from your statement.</div>') +
+    '</div>';
+  el.innerHTML = html;
+  drawRing(document.getElementById('sbaRing'), pct, '#34d399',
+    '<div class="ringBig">' + money(current) + '</div><div class="ringSub muted">left to pay</div>');
+  drawLineChart(document.getElementById('sbaChart'), sbaPoints());
+  document.getElementById('sbaSaveSetup').addEventListener('click', function(){
+    const s = toAmountOrNull(document.getElementById('sbaStart').value);
+    const a = toAmountOrNull(document.getElementById('sbaApr').value);
+    data.sba.startingBalance = s === null ? 0 : round2(s);
+    data.sba.apr = a === null ? 0 : round2(a);
+    if (save()) { render(); showBanner('SBA setup saved.', false); }
+  });
+  document.getElementById('sbaAddSnap').addEventListener('click', function(){
+    const dateVal = isoToSlash(document.getElementById('sbaSnapDate').value);
+    const bal = toAmountOrNull(document.getElementById('sbaSnapBalance').value);
+    if (bal === null) { showBanner('Enter a balance for the snapshot.', true); return; }
+    data.sba.snapshots.push({ id: uid(), date: parseDateParts(dateVal) ? dateVal : todayStr(), balance: round2(bal) });
+    if (save()) { render(); showBanner('Snapshot added.', false); }
+  });
+  el.querySelectorAll('[data-del]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      data.sba.snapshots = data.sba.snapshots.filter(function(s){ return s.id !== btn.dataset.del; });
+      if (save()) { render(); showBanner('Snapshot removed.', false); }
+    });
+  });
+}
+
+/* ---------------- screen: SETTINGS ---------------- */
+function renderSettings(el){
+  const rows = function(items){
+    return items.map(function(it, i){
+      return '<button class="setRow' + (i === items.length - 1 ? ' last' : '') + (it.danger ? ' dangerText' : '') + '" data-act="' + it.act + '">' +
+        '<span>' + esc(it.label) + '</span><span class="chev">›</span></button>';
+    }).join('');
+  };
+  const dataRows = [
+    { act: 'importCsv', label: 'Import CSV' },
+    { act: 'undo', label: 'Undo Last Import' },
+    { act: 'exportCsv', label: 'Export CSV' },
+    { act: 'exportJson', label: 'Export JSON Backup' },
+    { act: 'importJson', label: 'Import JSON Backup' }
+  ];
+  const html =
+    '<div class="card"><div class="label">DATA</div>' + rows(dataRows) +
+    '<div class="muted small" style="padding:10px 4px 0">Last backup: ' + esc(data.settings.lastBackupDate || 'never') + '</div></div>' +
+    '<div class="card"><div class="label">TESTING</div>' + rows([
+      { act: 'sample', label: 'Load Sample Data' },
+      { act: 'selfTest', label: 'Run Self Test' }
+    ]) + '</div>' +
+    '<div class="card"><div class="label">DANGER</div>' + rows([{ act: 'deleteAll', label: 'Delete All Data', danger: true }]) + '</div>';
+  el.innerHTML = html;
+  el.querySelectorAll('[data-act]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const act = btn.dataset.act;
+      if (act === 'importCsv') document.getElementById('csvInput').click();
+      else if (act === 'undo') undoLastImport();
+      else if (act === 'exportCsv') exportCSV();
+      else if (act === 'exportJson') exportJSON();
+      else if (act === 'importJson') document.getElementById('jsonInput').click();
+      else if (act === 'sample') loadSampleData();
+      else if (act === 'selfTest') runSelfTest();
+      else if (act === 'deleteAll') confirmSheet('Delete all data?', 'This erases every bill, payment, month and SBA record.', 'Continue', deleteAllStep2);
+    });
+  });
+}
+function deleteAllStep2(){
+  confirmSheet('Really delete everything?', 'There is no way to undo this.', 'Delete Forever', function(){
+    data = emptyData();
+    undoSnapshot = null;
+    chartBillId = '';
+    chartYear = 'all';
+    statsYear = 'all';
+    if (save()) { render(); showBanner('All data deleted.', false); }
+  });
+}
+
+/* ---------------- router ---------------- */
+function openView(name){
+  if (view !== 'months' && view !== 'settings') backView = view;
+  view = name;
+  render();
+}
+function updateTabBar(){
+  document.querySelectorAll('#tabbar .tabItem').forEach(function(b){
+    b.classList.toggle('active', b.dataset.tab === view);
+  });
+}
+function render(){
+  const el = document.getElementById('content');
+  document.getElementById('pageTitle').textContent = VIEW_TITLES[view] || 'Home';
+  document.getElementById('todayDate').textContent = formatToday();
+  const isSub = (view === 'months' || view === 'settings');
+  document.getElementById('backBtn').style.display = isSub ? 'flex' : 'none';
+  document.getElementById('gearBtn').style.display = view === 'settings' ? 'none' : 'flex';
+  if (view === 'home') renderHome(el);
+  else if (view === 'charts') renderCharts(el);
+  else if (view === 'stats') renderStats(el);
+  else if (view === 'sba') renderSBA(el);
+  else if (view === 'months') renderMonths(el);
+  else renderSettings(el);
+  updateTabBar();
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- init ---------------- */
+function init(){
+  data = load();
+  document.getElementById('gearBtn').addEventListener('click', function(){ openView('settings'); });
+  document.getElementById('backBtn').addEventListener('click', function(){ view = backView; render(); });
+  document.querySelectorAll('#tabbar [data-tab]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const t = btn.dataset.tab;
+      if (t === 'add') renderLogSheet(null, null);
+      else { view = t; render(); }
+    });
+  });
+  document.getElementById('sheetBackdrop').addEventListener('click', closeSheet);
+  document.getElementById('dragHandle').addEventListener('click', closeSheet);
+  document.getElementById('csvInput').addEventListener('change', function(){ readFile(this, function(text){ renderImportPreview(text); }); });
+  document.getElementById('jsonInput').addEventListener('change', function(){ readFile(this, function(text){ handleJSONFile(text); }); });
+  let resizeTimer = null;
+  window.addEventListener('resize', function(){
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      if (view === 'charts') renderCharts(document.getElementById('content'));
+      else if (view === 'sba') {
+        const el = document.getElementById('sbaChart');
+        if (el) drawLineChart(el, sbaPoints());
+      }
+    }, 180);
+  });
+  render();
+}
+init();
+</script>
+</body>
+</html>
