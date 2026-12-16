@@ -207,6 +207,7 @@ const coreTotal = m => sumC(m.items.filter(i => !isOne(i.name)).map(i => i.amoun
 const oneOffTotal = m => sumC(m.items.filter(i => isOne(i.name)).map(i => i.amount || 0));
 const mineTotal = m => sumC(m.items.filter(i => !isOne(i.name) && i.paidBy !== 'dad').map(i => i.amount || 0));
 const dadDirect = m => sumC(m.items.filter(i => !isOne(i.name) && i.paidBy === 'dad').map(i => i.amount || 0));
+const dadShare = m => sumC(m.items.filter(i => i.paidBy !== 'dad' && i.name !== 'Macys').map(i => i.amount || 0));
 const incomplete = m => m.items.some(i => !isOne(i.name) && i.paidBy !== 'dad' && i.amount == null);
 function statedMismatch(m) {
   if (m.statedTotal == null) return null;
@@ -361,17 +362,14 @@ function vHome() {
   return h + safetyCard();
 }
 function dadCard(all) {
-  const withOwes = all.filter(m => m.dadOwes != null), lastOwes = withOwes[withOwes.length - 1];
-  const notPaid = all.filter(m => m.repaid === false);
+  const open = all.filter(m => m.repaid === false && m.dadOwes != null), openSum = sumC(open.map(m => m.dadOwes));
+  const unknown = all.filter(m => m.repaid == null).length, notPaid = all.filter(m => m.repaid === false);
   let h = `<div class="card"><h2>What Dad owes me</h2>`;
-  if (lastOwes) h += `<div class="big">${money(lastOwes.dadOwes)}</div><div class="mut small">Last balance I wrote down, from ${mLabel(lastOwes.month)}. These are running balances as you recorded them.</div>`;
-  else h += `<p class="mut" style="margin:0">No balance recorded yet. Add one when you edit a month.</p>`;
-  const exprOnly = all.filter(m => m.dadOwes == null && m.dadOwesText);
-  if (exprOnly.length) h += `<div class="small warn gap">${exprOnly.map(m => mShort(m.month)).join(' and ')} had a balance written as a sum only. Open ${exprOnly.length > 1 ? 'those months' : 'that month'} and enter the final figure.</div>`;
-  h += `<div class="gap small">${notPaid.length ? `<span class="chip bad">${notPaid.length} month${notPaid.length > 1 ? 's' : ''} not repaid</span>` : '<span class="chip good">No months marked not repaid</span>'}</div>`;
+  h += `<div class="big ${openSum > 0 ? 'bad' : 'good'}">${money(openSum)}</div><div class="mut small">${open.length ? 'Still unpaid across ' + open.length + ' month' + (open.length > 1 ? 's' : '') + ': ' + open.map(m => mShort(m.month)).join(', ') : 'Every month with an amount is marked repaid.'}</div>`;
+  if (unknown) h += `<div class="small warn gap">${unknown} month${unknown > 1 ? 's' : ''} ha${unknown > 1 ? 've' : 's'} no repaid status, so ${unknown > 1 ? 'they are' : 'it is'} not counted.</div>`;
   const recent = all.slice(-6).reverse();
-  h += '<div class="gap">' + recent.map(m => `<div class="item"><div><div style="font-weight:650">${mShort(m.month)}</div><div class="small mut">${m.dadOwes != null ? 'Owed ' + money(m.dadOwes) : 'No balance written'}</div></div><button class="sm ${m.repaid === true ? 'pri' : ''}" data-act="cycleRepaid" data-arg="${m.month}" aria-label="Change repaid status for ${mLabel(m.month)}">${m.repaid === true ? 'Repaid' : m.repaid === false ? 'Not repaid' : 'Unknown'}</button></div>`).join('') + '</div>';
-  return h + '<div class="small mut gap">Tap a button to change a month: Unknown, Not repaid, Repaid.</div></div>';
+  h += '<div class="gap">' + recent.map(m => `<div class="item"><div><div style="font-weight:650">${mShort(m.month)}</div><div class="small mut">${m.dadOwes != null ? "Dad's share " + money(m.dadOwes) : 'No amount for Dad'}</div></div><button class="sm ${m.repaid === true ? 'pri' : ''}" data-act="cycleRepaid" data-arg="${m.month}" aria-label="Change repaid status for ${mLabel(m.month)}">${m.repaid === true ? 'Repaid' : m.repaid === false ? 'Not repaid' : 'Unknown'}</button></div>`).join('') + '</div>';
+  return h + '<div class="small mut gap">Dad\'s share is what I paid for him that month. Tap a button to change a month: Repaid, Not repaid, Unknown.</div></div>';
 }
 function safetyCard() {
   if (lsGet(DISMISS_KEY)) return '';
@@ -403,7 +401,7 @@ function vCharts() {
   h += `<div class="card"><h2>Trend</h2><label for="chartBill">Show</label><select id="chartBill" data-change="chartBill"><option value="__total">Monthly total</option>${names.map(n => `<option value="${esc(n)}" ${n === chartBill ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><div class="gap">${lineChart(calSeries(rows), chartBill === '__total' ? '#f59e6b' : (COLORS[catOf(chartBill)] || '#f59e6b'), 'tipA')}</div>${chartBill === '__total' ? '<div class="small mut">Months with a missing amount are left out.</div>' : ''}</div>`;
   h += `<div class="card"><h2>Where the money goes</h2>${stackChart(ms)}</div>`;
   const dad = ms.filter(m => m.dadOwes != null).map(m => ({month: m.month, v: m.dadOwes}));
-  h += `<div class="card"><h2>What Dad owed over time</h2>${dad.length >= 1 ? lineChart(calSeries(dad), '#5fd39a', 'tipB') : '<p class="mut small">No balances recorded in this range.</p>'}</div>`;
+  h += `<div class="card"><h2>Dad's share each month</h2>${dad.length >= 1 ? lineChart(calSeries(dad), '#5fd39a', 'tipB') : '<p class="mut small">No balances recorded in this range.</p>'}</div>`;
   return h;
 }
 function statBlock(rows) {
@@ -534,9 +532,9 @@ function renderEditor() {
   <label for="edPaid" class="gap">Really paid on (optional)</label><input id="edPaid" type="date" value="${esc(m.paidDate)}"></div>
   <h2>Bills</h2>${m.items.map(itemHTML).join('')}
   <button class="full" data-act="addItem">Add a bill</button>
-  <div class="card gap"><h2>Dad</h2><div class="g2"><div><label for="edOwes">What Dad owes me</label><input id="edOwes" inputmode="decimal" value="${m.dadOwes == null ? '' : m.dadOwes}"></div><div><label for="edRep">Repaid?</label><select id="edRep"><option value="" ${m.repaid == null ? 'selected' : ''}>Unknown</option><option value="no" ${m.repaid === false ? 'selected' : ''}>Not repaid</option><option value="yes" ${m.repaid === true ? 'selected' : ''}>Repaid</option></select></div></div>
-  ${m.dadOwesText ? `<div class="small warn gap">You wrote: ${esc(m.dadOwesText)}</div>` : ''}
-  <label for="edStated" class="gap">Total I wrote down (optional)</label><input id="edStated" inputmode="decimal" value="${m.statedTotal == null ? '' : m.statedTotal}">
+  <div class="card gap"><h2>Dad</h2><div class="g2"><div><label for="edOwes">Dad's share this month</label><input id="edOwes" inputmode="decimal" value="${m.dadOwes == null ? '' : m.dadOwes}"></div><div><label for="edRep">Repaid?</label><select id="edRep"><option value="" ${m.repaid == null ? 'selected' : ''}>Unknown</option><option value="no" ${m.repaid === false ? 'selected' : ''}>Not repaid</option><option value="yes" ${m.repaid === true ? 'selected' : ''}>Repaid</option></select></div></div>
+  <button class="sm gap" data-act="fillDad">Fill from the bills I pay (now ${money(dadShare(m))})</button><div class="small mut">Adds everything not marked Dad pays directly, leaving out Macys.</div>${m.dadOwesText ? `<div class="small warn gap">You wrote: ${esc(m.dadOwesText)}</div>` : ''}
+  <label for="edStated" class="gap">Total I wrote down (optional, checked against the items)</label><input id="edStated" inputmode="decimal" value="${m.statedTotal == null ? '' : m.statedTotal}">
   <label for="edNote" class="gap">Month note</label><input id="edNote" value="${esc(m.note)}"></div>
   <div class="card"><div class="mut small">Total so far</div><div class="big" id="edTotal">${money(coreTotal(m))}</div><div class="small mut">One off items are not counted.</div></div>
   <button class="pri full" data-act="saveEd">Save month</button>
@@ -666,13 +664,14 @@ const ACTS = {
   edit: a => openEditor(a),
   closeEd: () => { if (!ed) return closeSheet(); readEd(); if (JSON.stringify(ed.m) === ed.snap) return closeSheet(); confirmBox('Close without saving your changes?', 'Discard changes', () => { ed = null; }, true); },
   addItem: () => { const e = readEd(); ed.m.items.push({id: uid(), name: '', amount: null, method: '', paidBy: '', note: ''}); renderEditor(); const rows = document.querySelectorAll('#sheet .itemrow'); const last = rows[rows.length - 1]; if (last) last.scrollIntoView({block: 'center'}); },
+  fillDad: () => { readEd(); ed.m.dadOwes = dadShare(ed.m); renderEditor(); },
   rmItem: a => { readEd(); ed.m.items.splice(+a, 1); renderEditor(); },
   clearCheck: () => { readEd(); ed.m.check = []; renderEditor(); },
   saveEd: () => saveEd(),
   delMonth: () => { readEd(); const k = ed.orig; confirmBox('Delete ' + mLabel(k) + '? You can undo from Settings.', 'Delete', () => { snapshotUndo(); S.months = S.months.filter(m => m.month !== k); persist(); ed = null; toast('Deleted ' + mLabel(k)); }, true); },
   confirmYes: () => { const f = confirmBox.fn; confirmBox.fn = null; if (f) f(); if (!ed) closeSheet(); else renderEditor(); render(); },
   confirmNo: () => { confirmBox.fn = null; if (ed) renderEditor(); else closeSheet(); },
-  cycleRepaid: a => { const m = S.months.find(x => x.month === a); m.repaid = m.repaid == null ? false : m.repaid === false ? true : null; persist(); render(); },
+  cycleRepaid: a => { const m = S.months.find(x => x.month === a); m.repaid = m.repaid === true ? false : m.repaid === false ? null : true; persist(); render(); },
   dismissTip: () => { lsSet(DISMISS_KEY, '1'); render(); },
   chartRange: a => { chartRange = a; render(); },
   statRange: a => { statRange = a; render(); },
