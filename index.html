@@ -145,7 +145,7 @@ function normalize(raw, lenient) { // throws Error with a readable message when 
     if (!b || typeof b.name !== 'string' || !b.name.trim()) return;
     const name = b.name.trim(); if (bills.has(name)) return;
     const due = parseInt(b.dueDay, 10);
-    bills.set(name, {name, category: CATS.includes(b.category) ? b.category : 'Other', recurring: b.recurring !== false, dueDay: due >= 1 && due <= 31 ? due : null, active: b.active !== false});
+    bills.set(name, {name, category: CATS.includes(b.category) ? b.category : 'Other', recurring: b.recurring !== false, dueDay: due >= 1 && due <= 31 ? due : null, active: b.active !== false, noDad: b.noDad === true});
   });
   const seen = new Set(); let dups = 0, mism = 0, skipped = 0;
   raw.months.forEach((m, mi) => {
@@ -207,7 +207,7 @@ const coreTotal = m => sumC(m.items.filter(i => !isOne(i.name)).map(i => i.amoun
 const oneOffTotal = m => sumC(m.items.filter(i => isOne(i.name)).map(i => i.amount || 0));
 const mineTotal = m => sumC(m.items.filter(i => !isOne(i.name) && i.paidBy !== 'dad').map(i => i.amount || 0));
 const dadDirect = m => sumC(m.items.filter(i => !isOne(i.name) && i.paidBy === 'dad').map(i => i.amount || 0));
-const dadShare = m => sumC(m.items.filter(i => i.paidBy !== 'dad' && i.name !== 'Macys').map(i => i.amount || 0));
+const dadShare = m => sumC(m.items.filter(i => i.paidBy !== 'dad' && !(billInfo(i.name) || {}).noDad).map(i => i.amount || 0));
 const incomplete = m => m.items.some(i => !isOne(i.name) && i.paidBy !== 'dad' && i.amount == null);
 function statedMismatch(m) {
   if (m.statedTotal == null) return null;
@@ -481,7 +481,7 @@ function vSettings() {
   h += `<div class="card"><h2>Bills</h2><p class="small mut" style="margin-top:0">Recurring bills drive reminders and the Log month shortcut. A bill is added automatically the first time you use its name.</p>`;
   s.bills.forEach((b, i) => {
     h += `<div class="itemrow"><div style="font-weight:700;margin-bottom:8px">${esc(b.name)}</div><div class="g2"><div><label for="bc${i}">Type</label><select id="bc${i}" data-change="billCat" data-arg="${i}">${CATS.map(c => `<option ${c === b.category ? 'selected' : ''}>${c}</option>`).join('')}</select></div><div><label for="bd${i}">Due day (blank is usual day)</label><input id="bd${i}" type="number" inputmode="numeric" min="1" max="31" value="${b.dueDay || ''}" data-change="billDue" data-arg="${i}"></div></div>
-      <div class="row gap"><label class="row grow" style="margin:0;font-size:14px;color:var(--text)"><input type="checkbox" style="width:22px;min-height:22px" ${b.recurring ? 'checked' : ''} data-change="billRec" data-arg="${i}"> Repeats monthly</label><label class="row grow" style="margin:0;font-size:14px;color:var(--text)"><input type="checkbox" style="width:22px;min-height:22px" ${b.active ? 'checked' : ''} data-change="billAct" data-arg="${i}"> Still active</label></div>${S.months.some(m => m.items.some(x => x.name === b.name)) ? '' : `<button class="dng sm gap" data-act="rmBill" data-arg="${i}">Remove (not used anywhere)</button>`}</div>`;
+      <div class="row gap"><label class="row grow" style="margin:0;font-size:14px;color:var(--text)"><input type="checkbox" style="width:22px;min-height:22px" ${b.recurring ? 'checked' : ''} data-change="billRec" data-arg="${i}"> Repeats monthly</label><label class="row grow" style="margin:0;font-size:14px;color:var(--text)"><input type="checkbox" style="width:22px;min-height:22px" ${b.active ? 'checked' : ''} data-change="billAct" data-arg="${i}"> Still active</label></div><label class="row gap" style="margin:0;font-size:14px;color:var(--text)"><input type="checkbox" style="width:22px;min-height:22px" ${b.noDad ? 'checked' : ''} data-change="billNoDad" data-arg="${i}"> Never part of Dad's share</label>${S.months.some(m => m.items.some(x => x.name === b.name)) ? '' : `<button class="dng sm gap" data-act="rmBill" data-arg="${i}">Remove (not used anywhere)</button>`}</div>`;
   });
   h += '</div>';
   h += `<div class="card"><h2>About your data</h2><p class="small" style="margin-top:0">Stored only in this browser on this device (localStorage). Nothing is uploaded. ${standalone() ? 'You are running from the Home Screen, which is the safest way on iPhone.' : '<b>You are in a normal browser tab.</b> Safari can delete a site\'s stored data after 7 days of Safari use without opening this site. Home Screen web apps are not treated that way, so tap Share, then Add to Home Screen, and open it from there.'} Clearing Safari history and website data also erases it. Keep a backup file in the Files app or iCloud Drive.</p>
@@ -543,7 +543,7 @@ function renderEditor() {
   <h2>Bills</h2>${m.items.map(itemHTML).join('')}
   <button class="full" data-act="addItem">Add a bill</button>
   <div class="card gap"><h2>Dad</h2><div class="g2"><div><label for="edOwes">Dad's share this month</label><input id="edOwes" inputmode="decimal" value="${m.dadOwes == null ? '' : m.dadOwes}"></div><div><label for="edRep">Repaid?</label><select id="edRep"><option value="" ${m.repaid == null ? 'selected' : ''}>Unknown</option><option value="no" ${m.repaid === false ? 'selected' : ''}>Not repaid</option><option value="yes" ${m.repaid === true ? 'selected' : ''}>Repaid</option></select></div></div>
-  <button class="sm gap" data-act="fillDad">Fill from the bills I pay (now ${money(dadShare(m))})</button><div class="small mut">Adds everything not marked Dad pays directly, leaving out Macys.</div>${m.dadOwesText ? `<div class="small warn gap">You wrote: ${esc(m.dadOwesText)}</div>` : ''}
+  <button class="sm gap" data-act="fillDad">Fill from the bills I pay (now ${money(dadShare(m))})</button><div class="small mut">Adds everything not marked Dad pays directly, leaving out bills you set as not part of Dad's share in Settings.</div>${m.dadOwesText ? `<div class="small warn gap">You wrote: ${esc(m.dadOwesText)}</div>` : ''}
   <label for="edStated" class="gap">Total I wrote down (optional, checked against the items)</label><input id="edStated" inputmode="decimal" value="${m.statedTotal == null ? '' : m.statedTotal}">
   <label for="edNote" class="gap">Month note</label><input id="edNote" value="${esc(m.note)}"></div>
   <div class="card"><div class="mut small">Total so far</div><div class="big" id="edTotal">${money(coreTotal(m))}</div><div class="small mut">One off items are not counted.</div></div>
@@ -842,6 +842,7 @@ document.addEventListener('change', e => {
   if (k === 'billDue') { const v = parseInt(t.value, 10); b.dueDay = v >= 1 && v <= 31 ? v : null; }
   if (k === 'billRec') b.recurring = t.checked;
   if (k === 'billAct') b.active = t.checked;
+  if (k === 'billNoDad') b.noDad = t.checked;
   persist(); toast('Saved'); if (k !== 'billDue' || true) { const y = window.scrollY; render(); window.scrollTo(0, y); }
 });
 document.addEventListener('input', e => { if (ed && e.target.closest('#sheet') && e.target.dataset.f === 'amount') { try { readEd(); const el = $('#edTotal'); if (el) el.textContent = money(coreTotal(ed.m)); } catch (x) {} } });
